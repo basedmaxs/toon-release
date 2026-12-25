@@ -40,10 +40,23 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - run: |
+      - id: pw
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright (cache miss only)
+        if: steps.pw.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        run: |
           npm install --no-save playwright@$PLAYWRIGHT_VERSION
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+      - name: Browser libraries and ffmpeg
+        run: |
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          node -e "import('playwright').then(async ({chromium}) => (await chromium.launch()).close())" || npx playwright install-deps chromium
       - run: node render.mjs frames "${{ matrix.a }}-${{ matrix.b }}"
       - run: ffmpeg -v error -framerate ${{ needs.plan.outputs.fps }} -start_number ${{ matrix.a }} -i frames/f%04d.jpg -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p chunk-${{ matrix.i }}.mp4
       - uses: actions/upload-artifact@v7
