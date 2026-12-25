@@ -16,13 +16,14 @@ function ik(root, target, a, b, pole) {   // two-bone reach: returns [middle joi
   const p = pole.clone().sub(d.clone().multiplyScalar(pole.dot(d))).normalize();
   return [root.clone().addScaledVector(d, x).addScaledVector(p, h), root.clone().addScaledVector(d, L)];
 }
-export function makeMan(scene) {
+export function makeMan(scene, look = {}) {
+  const C = { skin: '#eab28c', shirt: '#e0452f', crease: '#b8301f', jeans: '#3f5f9a', hair: '#5b3422', ...look };
   const g = new THREE.Group(); scene.add(g);
-  const skin = toon('#eab28c'), shirt = toon('#e0452f'), jeans = toon('#3f5f9a'), shoe = toon('#8a4f2d'), hair = toon('#5b3422'), dark = toon('#241a17');
+  const skin = toon(C.skin), shirt = toon(C.shirt), jeans = toon(C.jeans), shoe = toon('#8a4f2d'), hair = toon(C.hair), dark = toon('#241a17');
   const torso = new THREE.Group(), head = new THREE.Group(); g.add(torso, head);
   mesh(new THREE.LatheGeometry([[0.001,-0.02],[0.145,0],[0.14,0.12],[0.165,0.3],[0.2,0.43],[0.185,0.52],[0.1,0.57],[0.001,0.575]].map(p=>new THREE.Vector2(...p)), 28).scale(1,1,0.68), shirt, torso);
   cyl(0.148, 0.045, dark, torso, [0,0.005,0], 0.008).scale.z = 0.7; box(0.045,0.034,0.01, toon('#e6b84a'), torso, [0,0.005,0.104], 0.004);
-  const fold = toon('#b8301f');
+  const fold = toon(C.crease);
   for (const [x,y,rz,w] of [[-0.085,0.1,0.5,0.09],[0.075,0.13,-0.45,0.1],[-0.1,0.36,-0.8,0.085],[0.11,0.37,0.8,0.08],[0.02,0.06,0.15,0.12]]) box(w,0.012,0.008, fold, torso, [x,y,(y > 0.3 ? 0.132 : 0.101)], 0).rotation.z = rz;
   mesh(new THREE.TorusGeometry(0.068,0.015,8,28).rotateX(Math.PI/2), fold, torso, [0,0.57,0], 0.004);
   ball(0.15, jeans, torso, [0,-0.03,0], 0.011, [1,0.62,0.72]);

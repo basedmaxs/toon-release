@@ -21,3 +21,10 @@ export function impacts(scene, hits) {
     shards.forEach((q, j) => { const i = n*8 + j, u = (t - h.t)/0.5, a = i*0.8 + 0.4, c = h.shards; q.visible = u > 0 && u < 1; q.position.set(c[0] + Math.cos(a)*u*1.0, c[1] + Math.abs(Math.sin(a))*u*0.8 - u*u*0.45, c[2] + 0.1); q.rotation.set(u*9 + i, u*5, a); q.scale.setScalar(Math.max(0.01, 1 - u*u)); });
   });
 }
+
+// a rising column of puffs: update(t, strength 0..1, x, y, z)
+export function smoke(scene, color = '#d9dce2', n = 10, size = 0.075) {
+  const puffs = Array.from({ length: n }, () => ball(size, toon(color), scene, [0,0,0], 0.006));
+  return (t, on, x, y, z, rise = 0.85) => puffs.forEach((p, i) => { const u = (t*0.55 + i/n) % 1; p.visible = on > 0.02;
+    p.position.set(x + Math.sin(i*2.3 + t*1.4)*0.13*u + u*0.12, y + u*rise, z + Math.cos(i*1.7)*0.07*u); p.scale.setScalar(Math.max(0.01, on*(0.35 + u*1.1)*(u > 0.85 ? (1-u)/0.15 : 1))); });
+}

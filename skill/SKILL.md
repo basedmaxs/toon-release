@@ -2,8 +2,8 @@
 name: toonmatch
 description: Make a 9:16 cel-shaded one-take explainer short (toon 3D, one set, a volumetric character, a camera that never stops, 3D word labels, two-word captions) from a voice recording. Use when the person asks for the toon one-take style.
 ---
-# toonmatch v0.2 (early)
-Read `docs/style.md` first. State: one worked example (`stories/drum10`, the first 10 s of a drum-grill story). A new story is a new folder in `stories/` (docs/story.md); the engine stays untouched. There are no reusable character actions yet.
+# toonmatch v0.3 (early)
+Read `docs/style.md` first. State: two worked stories (`stories/drum-full`, 104 s; `stories/drum10`, the first 10 s of a drum-grill story). A new story is a new folder in `stories/` (docs/story.md); the engine stays untouched. There are no reusable character actions yet.
 
 1. `bash tools/setup.sh <project>`; copy the voice to `<project>/voice.wav` (never edit it).
 2. Word times go to `web/words.json` and `work/words.json` as `[{"w","s","e"}]` seconds, from Whisper. Never invent them.

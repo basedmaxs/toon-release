@@ -4,7 +4,7 @@ Gaya animasi **toon one-take** 9:16 (60 fps): kartun 3D bergaris tepi, satu set,
 
 ![contoh](images/contoh.jpg)
 
-**Status: v0.2, awal.** Baru ada satu contoh 10 detik. Cerita baru = folder baru di `skill/stories/`, engine tidak diubah.
+**Status: v0.3, awal.** Ada contoh 10 detik (`drum10`) dan satu cerita penuh 104 detik (`drum-full`). Cerita baru = folder baru di `skill/stories/`, engine tidak diubah.
 
 [![check](https://github.com/basedmaxs/toon-release/actions/workflows/check.yml/badge.svg)](https://github.com/basedmaxs/toon-release/actions/workflows/check.yml)
 

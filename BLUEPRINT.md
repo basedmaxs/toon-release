@@ -36,7 +36,7 @@ Lolos pagar **bukan** berarti videonya bagus: gambar, gerak, dan suara tetap har
 - Release `videos`: hasil akhir.
 
 ## Peta jalan
-1. Cerita penuh pertama (104 detik) sebagai `stories/drum-full`.
+1. ~~Cerita penuh pertama (`stories/drum-full`).~~ Selesai di v0.3.
 2. Aksi tokoh yang bisa dipakai ulang (jalan, lempar, dorong, angkat) dipindah ke engine.
 3. Set kedua selain halaman.
 4. Wajah dan tangan lebih halus.
