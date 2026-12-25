@@ -1,0 +1,64 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      title: { description: "Output file name", default: "toon" }
+      chunk: { description: "Frames per job", default: "180" }
+permissions:
+  contents: write
+env:
+  PLAYWRIGHT_VERSION: "1.63.0"
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        env: { CHUNK: "${{ inputs.chunk }}" }
+        run: |
+          for f in project.json render.mjs mix_final.wav web/main.js web/words.json; do [ -f "$f" ] || { echo "::error::missing $f (run this on a proj-* branch)"; exit 1; }; done
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          n = json.load(open('project.json'))['frames']; c = max(1, int(os.environ['CHUNK']))
+          print('matrix=' + json.dumps({'include': [{'i': '%03d' % (a // c), 'a': a, 'b': min(n, a + c) - 1} for a in range(0, n, c)]}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save playwright@$PLAYWRIGHT_VERSION
+          npx playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: node render.mjs frames "${{ matrix.a }}-${{ matrix.b }}"
+      - run: ffmpeg -v error -framerate 60 -start_number ${{ matrix.a }} -i frames/f%04d.jpg -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p chunk-${{ matrix.i }}.mp4
+      - uses: actions/upload-artifact@v7
+        with: { name: "chunk-${{ matrix.i }}", path: "chunk-*.mp4", compression-level: 0, retention-days: 3 }
+  publish:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: "chunk-*", path: chunks, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RAW_TITLE: ${{ inputs.title }}
+        run: |
+          set -e
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          T=$(printf '%s' "$RAW_TITLE" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9_-'); [ -n "$T" ] || T=toon
+          for f in chunks/chunk-*.mp4; do echo "file '$f'"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -i mix_final.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$T.mp4"
+          ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 "$T.mp4"
+          gh release view videos >/dev/null 2>&1 || gh release create videos --title videos --notes "Hasil render"
+          gh release upload videos "$T.mp4" --clobber

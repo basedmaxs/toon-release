@@ -1,0 +1,2 @@
+- three.js (three.module.js, three.core.js): MIT, (c) three.js authors, https://github.com/mrdoob/three.js/blob/dev/LICENSE
+- assets/font.ttf: Poppins Bold, SIL Open Font License 1.1, (c) Indian Type Foundry
