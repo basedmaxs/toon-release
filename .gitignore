@@ -1,0 +1,6 @@
+__pycache__/
+node_modules/
+frames/
+stills/
+*.wav
+*.mp4

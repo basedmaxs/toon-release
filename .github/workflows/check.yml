@@ -1,0 +1,31 @@
+name: check
+# every change to main must still set up, pass check.py, mix and render; the stills are attached for a look
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy python3-scipy ffmpeg
+          bash skill/tools/setup.sh "$RUNNER_TEMP/p"
+          (cd "$RUNNER_TEMP/p" && npx playwright install --with-deps chromium)
+      - run: |
+          cd "$RUNNER_TEMP/p"
+          ffmpeg -v error -f lavfi -i "anoisesrc=a=0.02:d=10.2:c=pink" -ac 1 -ar 48000 voice.wav   # stand-in voice: tests the pipeline, not the sound
+          python3 check.py
+          bash mix.sh
+          python3 check.py --audio
+          node render.mjs stills 40,165,375,575
+      - uses: actions/upload-artifact@v7
+        with: { name: stills, path: "${{ runner.temp }}/p/stills" }
+      - run: |
+          rm -rf /tmp/rel && mkdir /tmp/rel && unzip -q skill-releases/*.skill -d /tmp/rel
+          diff -r -x CHANGES.md -x __pycache__ skill /tmp/rel/toonmatch || { echo "::error::skill-releases is stale: run bash skill/tools/package.sh"; exit 1; }

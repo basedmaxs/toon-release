@@ -1,0 +1,28 @@
+name: support
+# word times with Whisper for the voice on a proj-* branch; the result is committed back as web/words.json
+on:
+  workflow_dispatch:
+    inputs:
+      lang: { description: "Voice language", default: "id" }
+      model: { description: "Whisper model", default: "small" }
+permissions:
+  contents: write
+jobs:
+  timing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          [ "$GITHUB_REF_NAME" != main ] || { echo "::error::run this on a proj-* branch"; exit 1; }
+          [ -f voice.wav ] || { echo "::error::voice.wav missing on this branch"; exit 1; }
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q "faster-whisper==1.2.1" "av<14"
+          curl -sSfL -o /tmp/timing.py "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/skill/tools/timing.py"
+      - env:
+          VOICE_LANG: ${{ inputs.lang }}
+          MODEL: ${{ inputs.model }}
+        run: /tmp/v/bin/python /tmp/timing.py voice.wav --lang "$VOICE_LANG" --model "$MODEL" --out web/words.json
+      - run: |
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add web/words.json && (git diff --cached --quiet || git commit -qm "timing: web/words.json") && git push -q
+      - uses: actions/upload-artifact@v7
+        with: { name: words, path: web/words.json }
