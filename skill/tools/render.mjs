@@ -3,6 +3,8 @@ import { chromium } from 'playwright'; import http from 'http'; import fs from '
 const [,, outdir, spec] = process.argv;
 if (!outdir || !/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(spec || '')) { console.error('usage: node render.mjs <outdir> <frames>   e.g. stills 40,300  |  frames 0-611'); process.exit(2); }
 const frames = spec.split(',').flatMap((p) => { const [a, b = a] = p.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
+const total = fs.existsSync('project.json') ? JSON.parse(fs.readFileSync('project.json')).frames : Infinity;
+if (frames.some((f) => f >= total)) { console.error(`frame out of range: the video has ${total} frames (0-${total - 1})`); process.exit(2); }
 const root = path.resolve('web'), types = { '.js': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.html': 'text/html' };
 const srv = http.createServer((q, s) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(root) || !fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(s); }).listen(0);
 await new Promise((r) => srv.on('listening', r));

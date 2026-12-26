@@ -17,3 +17,24 @@ Label 3D berwarna naik dari balik benda lalu tenggelam. Caption maksimal 2 kata,
 
 ## Orisinalitas
 Tiru teknik, bukan karya: tokoh, hewan, properti, dan tulisan dibuat sendiri. Jangan memakai nama atau tanda pembuat referensi.
+
+## Studi 14 video tambahan (9:16, 1080p60, total sekitar 22 menit)
+Diukur dengan `camstats.py` (30 s pertama) dan lembar frame.
+
+| Ukuran | Rentang di referensi |
+|---|---|
+| Geser kamera median / p90 | 64-183 / 160-1060 px/s |
+| Zoom median / p90 | 5-27 / 27-94 %/s |
+| Potongan tegas per video | 0-24 |
+| Audio | -24 sampai -17 LUFS, LRA 2-4 (kita tetap -14 untuk platform) |
+
+Pola yang berulang:
+- **Perpindahan cepat** 0,4-0,8 s antar zona atau ke bidikan dekat (mundur lalu mendekat), di sela dorongan pelan. Kadang potongan tegas di batas kalimat.
+- **Dunia berpulau**: lantai dengan penampang tanah, rumah tanpa dua dinding, beberapa ruang dalam satu dunia.
+- **Lapisan layar**: badge lompatan waktu, maju/mundur cepat, centang dan silang, angka besar bersatuan, kalender hari, gelembung, kartu sisipan (tampilan dekat), sorotan, panah gaya dan putar.
+- **Waktu dan suasana**: tint malam, hujan, salju.
+- **Memperlihatkan bagian dalam**: benda jadi tembus pandang, atau dinding dibuang.
+- **Skala kontras**: benda atau tokoh sangat besar di samping yang kecil.
+- Caption sekitar 69-72% tinggi layar, garis tepi tipis. Tekstur butiran kertas dan bercak halus di seluruh gambar.
+
+Yang belum ditiru kit: hewan berkaki empat yang luwes, tangan raksasa dengan jari yang bisa mencubit, kendaraan, air dengan riak.

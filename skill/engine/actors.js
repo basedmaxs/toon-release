@@ -33,6 +33,7 @@ export function makeMan(scene, look = {}) {
   ball(0.05, hair, head, [0.035,0.125,0.055], 0.008, [1.5,0.75,1]);
   for (const s of [-1,1]) ball(0.028, skin, head, [s*0.115,-0.005,0], 0.007, [0.55,1,0.8]);
   const white = toon('#fffaf2');
+  if (look.long) { ball(0.13, hair, head, [0,-0.05,-0.055], 0.01, [1.05,1.5,0.7]); for (const s of [-1,1]) ball(0.05, hair, head, [s*0.108,-0.085,0.0], 0.008, [0.75,2.1,0.9]); }
   const eyes = [-1,1].map((s) => { const e = new THREE.Group(); e.position.set(s*0.044,0.008,0.108); head.add(e); ball(0.027, white, e, [0,0,0], 0.004, [1,1.12,0.45]); const pu = ball(0.0135, dark, e, [0,0,0.013], 0, [1,1.15,0.5]); ball(0.004, white, pu, [0.004,0.005,0.008], 0); return { e, pu }; });
   const brows = [-1,1].map((s) => box(0.052,0.015,0.012, hair, head, [s*0.045,0.052,0.116], 0));
   mesh(new THREE.ConeGeometry(0.02,0.05,10), skin, head, [0,-0.022,0.122], 0.005).rotation.x = 1.9;
@@ -52,7 +53,7 @@ export function makeMan(scene, look = {}) {
   // pose: {x,z,yaw,crouch,lean,turn(head yaw),nod, lh:[x,y,z] rh:[...] in body space, lf, rf, mouth 0..1, brow -1..1, blink}
   const held = {};
   return (P) => {
-    g.position.set(P.x, 0, P.z); g.rotation.y = P.yaw ?? 0;
+    g.scale.setScalar(look.scale ?? 1); g.position.set(P.x, P.y ?? 0, P.z); g.rotation.y = P.yaw ?? 0;
     const hipY = 0.93 - (P.crouch ?? 0), lean = P.lean ?? 0, hip = V(0, hipY, 0);
     hip.x += (P.sway ?? 0); torso.position.copy(hip); torso.rotation.set(lean, P.twist ?? 0, P.roll ?? 0); torso.updateMatrix();
     head.scale.setScalar(1.12); head.position.copy(V(0, 0.775, 0).applyMatrix4(torso.matrix)); head.rotation.set(P.nod ?? 0, P.turn ?? 0, 0);

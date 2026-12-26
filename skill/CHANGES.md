@@ -1,3 +1,11 @@
+# v0.4 (2026-12-27)
+From a study of 14 more reference videos (docs/style.md).
+- Camera: fast eased travel (`whip`) and hard `cut` keys.
+- New: hud.js, pip.js, look.js (paper grain, grades), actions.js (reusable actors), diorama.js, xray.js, weather.js; long hair and scale for people.
+- Captions higher (72 %) with a thinner outline.
+- drum-full: whip punches, overlay graphics, two inset cards, x-ray, dusk tint.
+- stories/katalog shows every feature; CI now checks every story.
+
 # v0.3 (2026-12-25)
 - `stories/drum-full`: the first full story (103.8 s, 11 chapters).
 - Engine: `makeMan(scene, look)` for other people, `smoke()` effect.

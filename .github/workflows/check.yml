@@ -24,6 +24,12 @@ jobs:
           bash mix.sh
           python3 check.py --audio
           node render.mjs stills 40,165,375,575
+      - name: every other story still sets up and renders
+        run: |
+          for d in skill/stories/*/; do n=$(basename "$d"); [ "$n" = drum10 ] && continue
+            bash skill/tools/setup.sh "$RUNNER_TEMP/$n" "$n"
+            (cd "$RUNNER_TEMP/$n" && python3 check.py && node render.mjs stills 60,700)
+          done
       - uses: actions/upload-artifact@v7
         with: { name: stills, path: "${{ runner.temp }}/p/stills" }
       - run: |

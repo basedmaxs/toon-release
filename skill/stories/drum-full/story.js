@@ -1,6 +1,7 @@
 import { THREE, toon, mesh, box, cyl, ball, canvasTex, rng, clamp, k, back, V, keyed, glide } from './kit.js';
 import { makeMan, makeCat } from './actors.js';
 import { label, impacts, smoke } from './fx.js';
+import { xray } from './xray.js';
 import { springTrack } from './acting.js';
 
 // camera: never still. [time, [pos xyz, look xyz, roll deg]] - a push or pull for every phrase, a new angle each time
@@ -82,7 +83,16 @@ const CAM0 = [...CAM10.filter(([t]) => t <= 9.4).map(([t, c]) => [t, c.map((v, i
   [100.6,[-0.35, 2.2, 5.9, -0.05, 0.7, 0.2, -1]],
   [101.8,[0.35, 2.2, 5.9, 0.05, 0.7, 0.2, 1]],
   [103.8,[0, 2.25, 5.5, 0, 0.8, 0, 0]]];
-const CAM = CAM0.map(([t, c]) => { const u = side(t), v = c.slice(); v[0] -= 0.22*u; v[3] -= 0.24*u; const dxc = drumX(t)*0.85; v[0] += dxc; v[3] += dxc; v[2] += 0.3*u; if (t > 9.5) v[4] += 0.07; if (t > 99) v[4] -= 0.28; return [t, v]; });
+const CAM = CAM0.map((key) => { const [t, c] = key; const u = side(t), v = c.slice(); v[0] -= 0.22*u; v[3] -= 0.24*u; const dxc = drumX(t)*0.85; v[0] += dxc; v[3] += dxc; v[2] += 0.3*u; if (t > 9.5) v[4] += 0.07; if (t > 99) v[4] -= 0.28; return key[2] ? [t, v, key[2]] : [t, v]; });
+// [arrive, macro pose]: replaces the slow keys around it with a fast travel (the references' signature move)
+const WHIPS = [[16.25, [0.55,1.35,2.5, 0,0.62,0, 2]], [30.95, [-0.3,1.45,2.3, 0,1.05,0.35, -2]], [39.35, [0.45,0.65,2.7, 0,0.42,0, 1.5]], [49.65, [-0.2,1.15,2.6, 0.1,0.85,0.35, -1.5]],
+  [65.65, [0,2.7,8.2, 0,0.8,-0.3, 0]], [71.65, [1.25,0.75,2.6, 0.15,0.3,0.2, 2]], [89.85, [0.2,1.6,2.3, 0,1.2,0.3, -1.5]]];
+for (const [t, pose] of WHIPS) {
+  const before = [...CAM0].reverse().find((x) => x[0] < t - 0.55);
+  for (let i = CAM0.length - 1; i >= 0; i--) if (CAM0[i][0] >= t - 0.55 && CAM0[i][0] <= t + 0.45) CAM0.splice(i, 1);
+  CAM0.push([t - 0.5, before[1].slice()], [t, pose, { whip: true }], [t + 0.45, pose.map((v, i) => (i === 2 ? v - 0.12 : v))]);
+}
+CAM0.sort((a, b) => a[0] - b[0]);
 const SHAKE = [[0.9, 0.05], [4.45, 0.012], [4.72, 0.012], [6.08, 0.03], [8.45, 0.012], [14.15, 0.05], [23.55, 0.045], [28.75, 0.02], [64.3, 0.02], [100.55, 0.04], [101.75, 0.04]];
 
 // acting: keyed targets with anticipation and holds, then run through a spring so hands, hips and head overshoot and settle
@@ -138,8 +148,27 @@ function pose(t, f) {
     blink: (t % 2.1) < 0.11 || Math.abs(t - 4.95) < 0.06 };
 }
 
+const G = {};   // world positions filled in by create()
+const HUD = [
+  { type: 'cross', t0: 6.2, t1: 7.2, at: [0, 1.15, 0.2] }, { type: 'check', t0: 9.35, t1: 10.2, at: [0.75, 1.0, 0.2] },
+  { type: 'skip', t0: 15.1, t1: 16.1, text: 'PASANG', xy: [0.27, 0.12] }, { type: 'skip', t0: 22.3, t1: 23.4, text: 'LAS', xy: [0.27, 0.12] },
+  { type: 'arrow', t0: 27.2, t1: 28.7, at: [0.1, 1.95, 0.2], angle: 90, color: '#ff6a2b' }, { type: 'value', t0: 27.4, t1: 28.7, at: [-0.55, 2.0, 0], big: 'PANAS!', size: 82, color: '#ff6a4d' },
+  { type: 'spot', t0: 31.3, t1: 32.6, at: [0, 1.0, 0.4], r: 270 }, { type: 'skip', t0: 40.3, t1: 41.4, text: '5 MENIT', xy: [0.27, 0.12] },
+  { type: 'cross', t0: 46.4, t1: 47.5, at: [0, 1.75, 0.2] }, { type: 'check', t0: 52.9, t1: 53.8, at: [0.75, 1.1, 0.3] },
+  { type: 'skip', t0: 58.9, t1: 60.9, text: 'PASANG', xy: [0.27, 0.12] }, { type: 'bubble', t0: 64.9, t1: 66.0, at: [0, 2.05, -0.6], text: 'BERAT!' },
+  { type: 'spin', t0: 72.15, t1: 73.0, at: [-0.05, 0.2, 0.4], r: 175 }, { type: 'skip', t0: 77.4, t1: 78.6, text: 'PASANG', xy: [0.27, 0.12] },
+  { type: 'bubble', t0: 82.2, t1: 84.0, at: [0.55, 2.05, -0.4], text: 'MATANG?' },
+  { type: 'value', t0: 94.5, t1: 96.3, xy: [0.77, 0.29], big: '315°C', size: 80, color: '#ff6a4d' }, { type: 'value', t0: 96.6, t1: 98.0, xy: [0.77, 0.29], big: '90°C', size: 80, color: '#6fc8ff' },
+  { type: 'note', t0: 94.3, t1: 96.3, xy: [0.34, 0.13], text: 'TERLALU PANAS', size: 60, color: '#ff6a4d' }, { type: 'note', t0: 96.45, t1: 98.0, xy: [0.34, 0.13], text: 'TERLALU DINGIN', size: 56, color: '#6fc8ff' },
+  { type: 'check', t0: 98.4, t1: 99.2, at: [0.7, 1.25, 0.3] },
+];
+const PIP = [
+  { t0: 49.9, t1: 52.2, pos: () => [G.vx + 0.62, 0.98, 1.65], look: () => [G.vx + 0.2, 0.8, 0.53], fov: 32, xy: [0.76, 0.17], w: 390, h: 390, title: 'UDARA' },
+  { t0: 95.6, t1: 98.0, pos: () => G.gauge.map((v, i) => v + [0.05, 0.3, 0.75][i]), look: () => G.gauge, fov: 26, xy: [0.77, 0.16], w: 370, h: 370, title: 'SUHU' },
+];
 export const settings = {
-  camera: { keys: CAM, shake: SHAKE, lift: -0.2 },
+  camera: { keys: CAM, shake: SHAKE, lift: -0.2 }, hud: HUD, pip: PIP,
+  grades: [{ t0: 80.6, t1: 87.6, color: '#5a4a9a', alpha: 0.38, fade: 0.7 }],
   yard: { birdLeaves: [6.25, 7.6] }, sign: 'DAPUR HALAMAN', captionY: 0.745,
 };
 let TRACK;
@@ -230,7 +259,7 @@ const fumes = smoke(scene, '#d9dce2', 10), black = smoke(scene, '#4b4744', 9, 0.
 const bad = [['#c3ccd4', 'GALVANIS', -0.62], ['#f2c32e', 'BAHAN KIMIA', 0.62]].map(([col, text, x]) => { const g = new THREE.Group(); scene.add(g); mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.68, 32), toon(col), g, [0,0.34,0], 0.012); for (const y of [0.02, 0.23, 0.45, 0.66]) mesh(new THREE.TorusGeometry(0.275, 0.016, 8, 40).rotateX(Math.PI/2), toon('#6d747c'), g, [0,y,0], 0.005);
   const tag = label(g, text, '#ffffff', 0.62); tag.position.set(0, 0.35, 0.3); const cross = new THREE.Group(); g.add(cross); cross.position.set(0, 0.85, 0.3); for (const a of [0.785, -0.785]) box(0.42, 0.075, 0.05, red, cross, [0,0,0], 0.009).rotation.z = a; g.userData = { x, cross }; return g; });
 const words3d = [['ENGSEL', '#7fd4ff', 17.45, 18.5, 1.05], ['KAKI', '#8fe36b', 24.5, 25.4, 1.45], ['PEGANGAN', '#ffb35c', 32.75, 33.8, 1.5], ['PENAMPUNG ABU', '#ffe14d', 42.35, 43.7, 1.5], ['VENTILASI', '#7fd4ff', 52.4, 53.7, 1.5], ['JERUJI', '#ff9a7a', 61.85, 63.4, 2.02], ['RODA', '#ff8fbd', 72.8, 73.8, 1.55], ['RAK', '#8fe36b', 79.3, 80.3, 1.55], ['TERMOMETER', '#ffc52e', 98.0, 99.2, 1.6],
-  ['41 KG', '#ffc52e', 64.3, 66.3, 1.95], ['KERING', '#ff9a4d', 85.15, 86.35, 2.0], ['MENTAH', '#ff7fae', 86.4, 87.5, 2.0], ['TERLALU PANAS', '#ff6a4d', 94.3, 96.3, 1.75], ['TERLALU DINGIN', '#6fc8ff', 96.45, 98.0, 1.75]].map(([tx, col, a, b, y]) => ({ l: label(scene, tx, col, Math.max(0.95, Math.min(1.35, 0.3 + tx.length*0.085))), a, b, y }));
+  ['41 KG', '#ffc52e', 64.3, 66.3, 1.95], ['KERING', '#ff9a4d', 85.15, 86.35, 2.0], ['MENTAH', '#ff7fae', 86.4, 87.5, 2.0]].map(([tx, col, a, b, y]) => ({ l: label(scene, tx, col, Math.max(0.95, Math.min(1.35, 0.3 + tx.length*0.085))), a, b, y }));
 const burst2 = impacts(scene, [{ t: 14.15, stars: [0.3, 0.2, 0.6], starScale: 0.8, shards: [0.3, 0.2, 0.5], puffs: true }, { t: 23.55, stars: [0, 0.15, 0.35], starScale: 0.8, shards: [0, 0.2, 0.3], puffs: true }, { t: 100.55, stars: [-0.62, 0.2, 1.0], starScale: 0.6, shards: [-0.62, 0.3, 0.9] }, { t: 101.75, stars: [0.62, 0.2, 1.0], starScale: 0.6, shards: [0.62, 0.3, 0.9] }]);
 
 function chapters(t, P, held) {
@@ -308,10 +337,12 @@ function chapters(t, P, held) {
   gauge.needle.rotation.z = -heat + Math.sin(t*11)*0.04; big.needle.rotation.z = -heat + Math.sin(t*13)*0.04; coil.rotation.z = -heat*0.9 - t*0.3;
   const iu = back(t, 90.75, 0.35)*(1 - k(t, 93.95, 94.3)); inset.visible = iu > 0.01; inset.scale.setScalar(Math.max(0.01, iu)); inset.position.set(0, 1.9 + Math.sin(t*3)*0.02, 0.25);
   // words
-  words3d.forEach(({ l, a, b, y }) => { const u = back(t, a, 0.3), d = k(t, b-0.25, b); l.visible = t > a && d < 1; l.position.set(dx*0.6, y - 0.55*(1-u) - 0.5*d + Math.sin(t*5)*0.012, -0.3); l.scale.set(Math.max(0.01, 1 - d), Math.max(0.05, 0.4 + 0.6*u), 1); l.rotation.set(0, Math.sin(t*2.2)*0.13, (1-u)*-0.12); });
+  words3d.forEach(({ l, a, b, y }) => { const u = back(t, a, 0.3), d = k(t, b-0.25, b); l.visible = t > a && d < 1; l.position.set(dx*0.6 + (y === 1.75 ? 0.22 : 0), y - 0.55*(1-u) - 0.5*d + Math.sin(t*5)*0.012, -0.3); l.scale.set(Math.max(0.01, 1 - d), Math.max(0.05, 0.4 + 0.6*u), 1); l.rotation.set(0, Math.sin(t*2.2)*0.13, (1-u)*-0.12); });
   // the two drums never to use
   bad.forEach((g, i) => { const at = 100.2 + i*1.2, u = clamp((t - at)/0.35); g.visible = t > at; g.position.set(g.userData.x*1.06, (1 - u*u)*2.6, 0.55); g.rotation.z = (1-u)*(i ? -0.5 : 0.5); g.userData.cross.visible = t > at + 0.5; g.userData.cross.scale.setScalar(Math.max(0.01, back(t, at+0.5, 0.25))); });
   burst2(t);
+  G.vx = dx; drum.updateMatrixWorld(true); G.gauge = gauge.g.getWorldPosition(V(0,0,0)).toArray();
+  xray(drum, t > 45.2 && t < 47.5, [coals, ashHeap, liftGrate, hinges[0], hinges[1], handle, legs, can2]);
 }
 TRACK = springTrack(target, FRAMES + 1, FPS);
 return (f) => {
