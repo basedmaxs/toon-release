@@ -1,0 +1,27 @@
+import { THREE, toon, mesh, box, cyl, ball, canvasTex, rng, clamp, k, back, V, keyed, glide } from './kit.js';
+import { buildYard } from './yard.js';
+import { makeCamera } from './camera.js';
+import { makeCaptions } from './captions.js';
+import { makeHud } from './hud.js';
+import { makeLook } from './look.js';
+import { makePip } from './pip.js';
+import * as story from './story.js';
+const W = 1080, H = 1920;
+(async () => { try {
+const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setSize(W, H); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#9ed3f2');
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 200);
+scene.add(new THREE.HemisphereLight('#f4f8ff', '#8aa45c', 1.55));
+const sun = new THREE.DirectionalLight('#fff0d2', 1.7); sun.position.set(3.5, 6, 3.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
+  const project = await (await fetch('project.json')).json(), words = await (await fetch('words.json')).json(), FPS = project.fps;
+  const font = new FontFace('Cap', 'url(font.ttf)'); await font.load(); document.fonts.add(font);
+  const S = story.settings, yard = S.yard === false ? { update() {} } : buildYard(scene, S.yard), update = story.create(scene, FPS, project.frames);
+  if (S.sign && yard.paintSign) yard.paintSign(S.sign);
+  if (S.sky) scene.background.set(S.sky);
+  const pip = makePip(gl, scene, W, H, S.pip), hud = makeHud(cam, W, H, [...(S.hud ?? []), ...pip.cards]), finish = makeLook(W, H, { grain: S.grain ?? 1, grades: S.grades });
+  const moveCamera = makeCamera(cam, S.camera), captions = makeCaptions(words, W, H, S.captionY);
+  const out = document.getElementById('c'), ctx = out.getContext('2d');
+  window.renderFrame = (f) => { const t = f / FPS; update(f); yard.update(t); moveCamera(t); pip.render(t); gl.render(scene, cam); ctx.drawImage(gl.domElement, 0, 0); finish(ctx, t); hud(ctx, t); captions(ctx, t); };
+  window.camInfo = { keys: S.camera.keys.length, whips: S.camera.keys.filter((k) => k[2]?.whip).length, cuts: S.camera.keys.filter((k) => k[2]?.cut).length };
+  window.ready = true;
+} catch (e) { console.log(e.stack); window.err = String(e.stack || e); } })();
