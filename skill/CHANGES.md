@@ -5,6 +5,7 @@ From a study of 14 more reference videos (docs/style.md).
 - Captions higher (72 %) with a thinner outline.
 - drum-full: whip punches, overlay graphics, two inset cards, x-ray, dusk tint.
 - stories/katalog shows every feature; CI now checks every story.
+- mix.py works without narration (it divided by zero); render.mjs rejects frames past the end.
 
 # v0.3 (2026-12-25)
 - `stories/drum-full`: the first full story (103.8 s, 11 chapters).

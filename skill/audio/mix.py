@@ -94,12 +94,13 @@ def duck_db(spans, depth=DUCK_DB, pre=0.08, post=0.12, att=0.07, rel=0.45):
 
 
 # ================================================================ music level automation
-def section_db(m_ducked, v):
+def section_db(m_ducked, v, v_ref):
     secs = music.SECTIONS
     gains = {}
     for name, a, b in secs:
         seg = slice(ns(a), ns(b))
         Lm, Lv = integrated(m_ducked[:, seg]), integrated(v[:, seg])
+        if not np.isfinite(Lv) or Lv < -50: Lv = v_ref     # a stretch (or a whole video) without narration
         gains[name] = (Lv + MUSIC_TARGET.get(name, DEFAULT_MUSIC_LU) - Lm) if np.isfinite(Lm) else 0.0
     curve = np.zeros(N)
     t = np.arange(N) / SR
@@ -211,14 +212,19 @@ def main():
     spans = speech_spans(words)
     v = load_voice()
     v_ref = integrated(v)
-    log(f"voice: {v_ref:.2f} LUFS (as stereo), TP {true_peak(v):.2f} dBTP")
+    has_voice = bool(np.isfinite(v_ref)) and v_ref > -50
+    if not has_voice:
+        v_ref, spans = -20.0, []                                # no narration: level music and sfx against a nominal voice
+        log("no narration in voice.wav: mixing music and sfx only")
+    else:
+        log(f"voice: {v_ref:.2f} LUFS (as stereo), TP {true_peak(v):.2f} dBTP")
 
     # ---------------- music (every layer chunk renders in parallel, cached per chunk)
     m_raw, music_levels, music_cues = music.render_all(ref=-20.0)
     log("music rendered", f"{lufs(m_raw):.2f} LUFS raw")
     dk = duck_db(spans)
     m_d = m_raw * dbg(dk)[None, :]
-    sec_curve, sec_gains = section_db(m_d, v)
+    sec_curve, sec_gains = section_db(m_d, v, v_ref)
     m = m_d * dbg(sec_curve)[None, :]
     end = ns(T.DUR - 0.03)
     m[:, end:] *= np.linspace(1, 0, N - end)[None, :]
@@ -226,7 +232,7 @@ def main():
     # ---------------- sfx (every distinct sound renders once, in parallel, cached)
     import sfx
     v_peak = 20 * np.log10(np.abs(v).max() + 1e-12)
-    s_st, C = sfx.render(v_ref, v_peak)
+    s_st, C = sfx.render(v_ref, v_peak if has_voice else None)
     log("sfx rendered", f"{lufs(s_st):.2f} LUFS")
 
     # ---------------- master
