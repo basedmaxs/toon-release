@@ -83,16 +83,16 @@ const CAM0 = [...CAM10.filter(([t]) => t <= 9.4).map(([t, c]) => [t, c.map((v, i
   [100.6,[-0.35, 2.2, 5.9, -0.05, 0.7, 0.2, -1]],
   [101.8,[0.35, 2.2, 5.9, 0.05, 0.7, 0.2, 1]],
   [103.8,[0, 2.25, 5.5, 0, 0.8, 0, 0]]];
-const CAM = CAM0.map((key) => { const [t, c] = key; const u = side(t), v = c.slice(); v[0] -= 0.22*u; v[3] -= 0.24*u; const dxc = drumX(t)*0.85; v[0] += dxc; v[3] += dxc; v[2] += 0.3*u; if (t > 9.5) v[4] += 0.07; if (t > 99) v[4] -= 0.28; return key[2] ? [t, v, key[2]] : [t, v]; });
 // [arrive, macro pose]: replaces the slow keys around it with a fast travel (the references' signature move)
-const WHIPS = [[16.25, [0.55,1.35,2.5, 0,0.62,0, 2]], [30.95, [-0.3,1.45,2.3, 0,1.05,0.35, -2]], [39.35, [0.45,0.65,2.7, 0,0.42,0, 1.5]], [49.65, [-0.2,1.15,2.6, 0.1,0.85,0.35, -1.5]],
-  [65.65, [0,2.7,8.2, 0,0.8,-0.3, 0]], [71.65, [1.25,0.75,2.6, 0.15,0.3,0.2, 2]], [89.85, [0.2,1.6,2.3, 0,1.2,0.3, -1.5]]];
+const WHIPS = [[16.25, [0.7,1.5,3.2, 0,0.66,0, 2]], [30.95, [-0.35,1.55,2.7, 0,1.05,0.3, -2]], [39.35, [0.5,0.8,3.2, 0.05,0.45,0, 1.5]], [49.65, [-0.25,1.3,3.0, 0.1,0.9,0.3, -1.5]],
+  [65.65, [0,2.7,8.2, 0,0.8,-0.3, 0]], [71.65, [1.5,0.95,3.2, 0.5,0.42,0.2, 2]], [89.85, [0.2,1.65,2.6, 0,1.2,0.3, -1.5]]];
 for (const [t, pose] of WHIPS) {
   const before = [...CAM0].reverse().find((x) => x[0] < t - 0.55);
   for (let i = CAM0.length - 1; i >= 0; i--) if (CAM0[i][0] >= t - 0.55 && CAM0[i][0] <= t + 0.45) CAM0.splice(i, 1);
-  CAM0.push([t - 0.5, before[1].slice()], [t, pose, { whip: true }], [t + 0.45, pose.map((v, i) => (i === 2 ? v - 0.12 : v))]);
+  CAM0.push([t - 0.5, before[1].slice()], [t, pose, { whip: true }], [t + 0.45, pose.map((v, i) => (i === 2 ? v - 0.12 : v)), { macro: true }]);
 }
 CAM0.sort((a, b) => a[0] - b[0]);
+const CAM = CAM0.map((key) => { const [t, c] = key; const u = key[2] ? 0 : side(t), v = c.slice(); /* a punch-in is framed on its own: no side-step offset */ v[0] -= 0.22*u; v[3] -= 0.24*u; const dxc = drumX(t)*0.85; v[0] += dxc; v[3] += dxc; v[2] += 0.3*u; if (t > 9.5) v[4] += 0.07; if (t > 99) v[4] -= 0.28; return key[2] ? [t, v, key[2]] : [t, v]; });
 const SHAKE = [[0.9, 0.05], [4.45, 0.012], [4.72, 0.012], [6.08, 0.03], [8.45, 0.012], [14.15, 0.05], [23.55, 0.045], [28.75, 0.02], [64.3, 0.02], [100.55, 0.04], [101.75, 0.04]];
 
 // acting: keyed targets with anticipation and holds, then run through a spring so hands, hips and head overshoot and settle

@@ -22,5 +22,6 @@ const sun = new THREE.DirectionalLight('#fff0d2', 1.7); sun.position.set(3.5, 6,
   const moveCamera = makeCamera(cam, S.camera), captions = makeCaptions(words, W, H, S.captionY);
   const out = document.getElementById('c'), ctx = out.getContext('2d');
   window.renderFrame = (f) => { const t = f / FPS; update(f); yard.update(t); moveCamera(t); pip.render(t); gl.render(scene, cam); ctx.drawImage(gl.domElement, 0, 0); finish(ctx, t); hud(ctx, t); captions(ctx, t); };
+  window.camInfo = { keys: S.camera.keys.length, whips: S.camera.keys.filter((k) => k[2]?.whip).length, cuts: S.camera.keys.filter((k) => k[2]?.cut).length };
   window.ready = true;
 } catch (e) { console.log(e.stack); window.err = String(e.stack || e); } })();

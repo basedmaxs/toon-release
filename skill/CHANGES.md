@@ -6,6 +6,8 @@ From a study of 14 more reference videos (docs/style.md).
 - drum-full: whip punches, overlay graphics, two inset cards, x-ray, dusk tint.
 - stories/katalog shows every feature; CI now checks every story.
 - mix.py works without narration (it divided by zero); render.mjs rejects frames past the end.
+- check.py really checks syntax now (`node --check` passes module files silently); render.mjs prints whip and cut counts.
+- Fixed: the drum-full whips were built after the camera list was taken and never played.
 
 # v0.3 (2026-12-25)
 - `stories/drum-full`: the first full story (103.8 s, 11 chapters).

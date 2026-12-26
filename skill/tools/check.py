@@ -19,6 +19,14 @@ for w in words:
 if dur and words and words[-1]["s"] > dur: bad.append(f"words go past the video end ({words[-1]['s']} s > {dur:.2f} s)")
 for f in ("web/story.js", "web/boot.js", "web/font.ttf"):
     if not os.path.exists(f): bad.append(f"missing {f}")
+import glob, shutil, subprocess, tempfile
+if shutil.which("node"):   # `node --check x.js` silently passes module files: check a .mjs copy instead
+    with tempfile.TemporaryDirectory() as tmp:
+        for js in glob.glob("web/*.js"):
+            if os.path.basename(js).startswith("three"): continue
+            m = os.path.join(tmp, os.path.basename(js) + ".mjs"); shutil.copy(js, m)
+            r = subprocess.run(["node", "--check", m], capture_output=True, text=True)
+            if r.returncode: bad.append(f"syntax error in {js}: " + " ".join(r.stderr.split("\n")[1:5]).strip()[:200])
 if os.path.exists("web/story.js"):
     src = open("web/story.js", encoding="utf-8").read()
     for need in ("export const settings", "export function create"):

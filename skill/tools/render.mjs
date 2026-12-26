@@ -13,6 +13,7 @@ const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } }); pg.on('
 await pg.goto(`http://localhost:${srv.address().port}/index.html`);
 await pg.waitForFunction(() => window.ready || window.err, null, { timeout: 180000 });
 if (await pg.evaluate(() => window.err)) { console.error('page error:', await pg.evaluate(() => window.err)); process.exit(1); }
+{ const c = await pg.evaluate(() => window.camInfo); if (c) console.log(`camera: ${c.keys} keys, ${c.whips} whips, ${c.cuts} cuts`); }
 fs.mkdirSync(outdir, { recursive: true }); const t0 = Date.now();
 for (const f of frames) { const d = await pg.evaluate((f) => { window.renderFrame(f); return document.getElementById('c').toDataURL('image/jpeg', 0.95); }, f); fs.writeFileSync(path.join(outdir, `f${String(f).padStart(4, '0')}.jpg`), Buffer.from(d.split(',')[1], 'base64')); }
 console.log(`done ${frames.length} frames, ${((Date.now() - t0) / frames.length / 1000).toFixed(2)} s/frame`);
