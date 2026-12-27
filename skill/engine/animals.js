@@ -24,7 +24,7 @@ export function makeAnimal(scene, { kind = 'cat', path = [[0, 0, 0]], acts = [[0
   const neck = new THREE.Group(), head = new THREE.Group(); body.add(neck); neck.position.set(K.body*0.42, 0.04, 0); neck.add(head); head.position.set(0.07, 0.085, 0);
   mesh(new THREE.CapsuleGeometry(0.058, 0.08, 4, 12).rotateZ(-Math.PI/5), fur, neck, [0.03, 0.035, 0], 0.008);
   ball(0.095, fur, head, [0,0,0], 0.009); ball(0.05, belly, head, [0.05 + K.muzzle*0.6, -0.028, 0], 0.006, [K.muzzle*16, 0.75, 1.15]);
-  ball(0.016, kind === 'cat' ? toon('#e8787a') : dark, head, [0.09 + K.muzzle*1.25, -0.012, 0], 0.003);
+  ball(0.016, kind === 'cat' ? toon('#e8787a') : dark, head, [0.044 + K.muzzle*1.4, -0.012, 0], 0.003);   // on the tip of the muzzle
   const eyes = [], ears = [];
   for (const s of [-1, 1]) {
     const e = new THREE.Group(); e.position.set(0.078, 0.02, s*0.038); head.add(e); eyes.push(e);
@@ -40,8 +40,8 @@ export function makeAnimal(scene, { kind = 'cat', path = [[0, 0, 0]], acts = [[0
   const tip = ball(0.022, K.stripes ? mark : belly, body, [0,0,0], 0.005);
   // [hip x, side, phase of a walk]
   const legs = [[K.body*0.3, 1, 0], [-K.body*0.32, 1, 0.75], [K.body*0.3, -1, 0.5], [-K.body*0.32, -1, 0.25]].map(([x, s, ph]) => {
-    const rear = x < 0, root = V(x, -0.03, s*0.075), up = bone(g, 0.052, 0.034, fur), low = bone(g, 0.034, 0.024, fur), paw = new THREE.Group(); g.add(paw);
-    ball(0.038, belly, paw, [0.016, 0, 0], 0.006, [1.35, 0.6, 1]); return { x, s, ph, rear, root, up, low, paw };
+    const rear = x < 0, root = V(x, -0.03, s*0.075), up = bone(g, 0.052, 0.034, fur), low = bone(g, 0.034, 0.024, fur), paw = new THREE.Group(); g.add(paw); const knee = ball(0.035, fur, g, [0,0,0], 0.008);   // rounds the joint
+    ball(0.038, belly, paw, [0.016, 0, 0], 0.006, [1.35, 0.6, 1]); return { x, s, ph, rear, root, up, low, paw, kneeM: knee };
   });
   const xz = (t) => (path.length < 2 ? [path[0][1], path[0][2]] : keyed(path.map(([tt, x, z]) => [tt, [x, z]]), clamp(t, path[0][0], path[path.length-1][0])));
   // the gait phase is INTEGRATED from the speed, so feet never slide and a change of pace never jumps a leg
@@ -75,7 +75,7 @@ export function makeAnimal(scene, { kind = 'cat', path = [[0, 0, 0]], acts = [[0
       const d = foot.clone().sub(hip), L = d.length(), seg = (K.leg + 0.075)*0.56, D = Math.min(L, seg*2 - 0.004); d.normalize();
       const bend = V(l.rear ? -1 : 1, 0, 0), side = bend.sub(d.clone().multiplyScalar(bend.dot(d))).normalize(), h = Math.sqrt(Math.max(0, seg*seg - D*D/4));
       const knee = hip.clone().addScaledVector(d, D/2).addScaledVector(side, h), end = hip.clone().addScaledVector(d, D);
-      l.up(hip, knee); l.low(knee, end); l.paw.position.copy(end);
+      l.up(hip, knee); l.low(knee, end); l.paw.position.copy(end); l.kneeM.position.copy(knee);
     }
     return { x, z, walking: walk > 0.1 };
   }, { root: g, mouth: () => V(0.09 + K.muzzle*1.2, -0.04, 0).applyMatrix4(head.matrixWorld) });

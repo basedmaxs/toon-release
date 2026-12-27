@@ -3,6 +3,7 @@
 - Camera can `follow` a moving subject.
 - New checks: motioncheck.mjs (every frame: teleports, camera jumps, heads and words out of frame) and audiocheck.py (headroom, clipping, silence).
 - drum-full: 16 whips; fixed pops of the steak, drill, smoke and the three friends.
+- animals: nose sits on the muzzle, rounded knees.
 - Mixer: music ducks 6 dB (was 3), effects 3 dB, music 3 dB lower under narration.
 
 # v0.4 (2026-12-27)
