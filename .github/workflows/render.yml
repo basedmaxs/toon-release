@@ -1,0 +1,93 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      title: { description: "Output file name (empty = title in project.json)", default: "" }
+      chunk: { description: "Frames per job", default: "180" }
+permissions:
+  contents: write
+env:
+  PLAYWRIGHT_VERSION: "1.63.0"
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      frames: ${{ steps.p.outputs.frames }}
+      fps: ${{ steps.p.outputs.fps }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy python3-scipy
+          python3 check.py --audio
+      - id: p
+        env: { CHUNK: "${{ inputs.chunk }}" }
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          p = json.load(open('project.json')); n = p['frames']; c = max(1, int(os.environ['CHUNK']))
+          print('matrix=' + json.dumps({'include': [{'i': '%03d' % (a // c), 'a': a, 'b': min(n, a + c) - 1} for a in range(0, n, c)]}))
+          print(f"frames={n}\nfps={p['fps']}")
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - id: pw
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright (cache miss only)
+        if: steps.pw.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        run: |
+          npm install --no-save playwright@$PLAYWRIGHT_VERSION
+          npx playwright install chromium
+      - name: Browser libraries and ffmpeg
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          node -e "import('playwright').then(async ({chromium}) => (await chromium.launch()).close())" || npx playwright install-deps chromium
+      - run: node render.mjs frames "${{ matrix.a }}-${{ matrix.b }}"
+      - run: ffmpeg -v error -framerate ${{ needs.plan.outputs.fps }} -start_number ${{ matrix.a }} -i frames/f%04d.jpg -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p chunk-${{ matrix.i }}.mp4
+      - uses: actions/upload-artifact@v7
+        with: { name: "chunk-${{ matrix.i }}", path: "chunk-*.mp4", compression-level: 0, retention-days: 3 }
+  publish:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: "chunk-*", path: chunks, merge-multiple: true }
+      - id: stitch
+        env:
+          RAW_TITLE: ${{ inputs.title }}
+          FRAMES: ${{ needs.plan.outputs.frames }}
+        run: |
+          set -e
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          T="$RAW_TITLE"; [ -n "$T" ] || T=$(python3 -c "import json;print(json.load(open('project.json')).get('title','toon'))")
+          T=$(printf '%s' "$T" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9_-'); [ -n "$T" ] || T=toon
+          for f in chunks/chunk-*.mp4; do echo "file '$f'"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -i mix_final.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$T.mp4"
+          echo "file=$T.mp4" >> "$GITHUB_OUTPUT"
+      - run: |
+          curl -sSfL -o /tmp/qa.py "https://raw.githubusercontent.com/${{ github.repository }}/main/skill/tools/qa.py"
+          python3 /tmp/qa.py "${{ steps.stitch.outputs.file }}" "${{ needs.plan.outputs.frames }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: qa, path: qa, retention-days: 14 }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view videos >/dev/null 2>&1 || gh release create videos --title videos --notes "Hasil render"
+          gh release upload videos "${{ steps.stitch.outputs.file }}" --clobber
