@@ -22,7 +22,7 @@ CACHE = os.path.join(HERE, "_cache")
 N = ns(T.DUR)                    # samples of timeline.DUR (= TOTAL of src/story.ts, read by timeline.py)
 TARGET_LUFS = -14.0
 CEIL_DBTP = -2.0                 # limiter ceiling (spec: true peak about -2 dBTP)
-DUCK_DB = -3.0                   # music dip while the voice speaks (key = words.json, not the audio)
+DUCK_DB = -6.0                   # music dip while the voice speaks (effects dip half as much) (key = words.json, not the audio)
 
 # music level per section, LU relative to the voice in that section (after ducking). A section is one shot of the picture, named after its scene (music.SECTIONS);
 # a name that is missing falls back to DEFAULT_MUSIC_LU. Put a quieter value here for a section where the picture needs the room (a hit, a brake, a quiet joke).
@@ -77,7 +77,7 @@ def speech_spans(words, merge=0.3):
     return sp
 
 
-def duck_db(spans, depth=DUCK_DB, pre=0.08, post=0.12, att=0.07, rel=0.45):
+def duck_db(spans, depth=DUCK_DB, pre=0.16, post=0.12, att=0.07, rel=0.45):
     ctrl = 1000
     nc = int(T.DUR * ctrl) + 2
     va = np.zeros(nc)
@@ -225,7 +225,7 @@ def main():
     dk = duck_db(spans)
     m_d = m_raw * dbg(dk)[None, :]
     sec_curve, sec_gains = section_db(m_d, v, v_ref)
-    m = m_d * dbg(sec_curve)[None, :]
+    m = m_d * dbg(sec_curve - (3.0 if has_voice else 0.0))[None, :]     # quiet words must stay clear of the music
     end = ns(T.DUR - 0.03)
     m[:, end:] *= np.linspace(1, 0, N - end)[None, :]
 
@@ -236,6 +236,7 @@ def main():
     log("sfx rendered", f"{lufs(s_st):.2f} LUFS")
 
     # ---------------- master
+    if spans: s_st = s_st * dbg(duck_db(spans, depth=DUCK_DB * 0.5))     # effects make room for the words too
     mix0 = v + m + s_st
     G = TARGET_LUFS - lufs(mix0)
     for it in range(5):

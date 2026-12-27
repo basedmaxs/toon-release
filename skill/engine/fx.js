@@ -4,7 +4,7 @@ import { THREE, toon, mesh, box, cyl, ball, canvasTex, rng, clamp, k, back, V, k
 export function label(scene, text, color, width) {
   const g = new THREE.Group(), tex = (fill) => canvasTex(1024, 256, (c) => { c.font = '700 150px Cap'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = '#231a17'; c.lineWidth = 26; const s = Math.min(1, 960 / c.measureText(text).width); c.translate(512,128); c.scale(s,s); c.strokeText(text,0,0); c.fillStyle = fill; c.fillText(text,0,0); });
   const side = tex('#4a3020'), face = tex(color); for (let i = 7; i >= 0; i--) { const m = new THREE.Mesh(new THREE.PlaneGeometry(width, width/4), new THREE.MeshBasicMaterial({ map: i ? side : face, transparent: true, alphaTest: 0.5 })); m.position.z = -i*0.009; g.add(m); }
-  scene.add(g); return g;
+  g.name = 'label'; g.userData = { w: width, h: width/4, text }; scene.add(g); return g;
 }
 // hits: [{ t, stars:[x,y,z], starScale, shards:[x,y,z], puffs:true }]
 export function impacts(scene, hits) {

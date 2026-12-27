@@ -85,10 +85,13 @@ const CAM0 = [...CAM10.filter(([t]) => t <= 9.4).map(([t, c]) => [t, c.map((v, i
   [103.8,[0, 2.25, 5.5, 0, 0.8, 0, 0]]];
 // [arrive, macro pose]: replaces the slow keys around it with a fast travel (the references' signature move)
 const WHIPS = [[16.25, [0.7,1.5,3.2, 0,0.66,0, 2]], [30.95, [-0.35,1.55,2.7, 0,1.05,0.3, -2]], [39.35, [0.5,0.8,3.2, 0.05,0.45,0, 1.5]], [49.65, [-0.25,1.3,3.0, 0.1,0.9,0.3, -1.5]],
-  [65.65, [0,2.7,8.2, 0,0.8,-0.3, 0]], [71.65, [1.5,0.95,3.2, 0.5,0.42,0.2, 2]], [89.85, [0.2,1.65,2.6, 0,1.2,0.3, -1.5]]];
-for (const [t, pose] of WHIPS) {
+  [65.65, [0,2.7,8.2, 0,0.8,-0.3, 0]], [71.65, [1.5,0.95,3.2, 0.5,0.42,0.2, 2]], [89.85, [0.2,1.65,2.6, 0,1.2,0.3, -1.5]],
+  [3.75, [0.6,1.6,3.3, 0,0.75,-0.2, -2]], [14.05, [1.1,1.6,3.7, 0.2,0.55,0.2, 2]], [20.95, [0.9,1.5,3.1, 0.05,0.35,0.1, -2]], [36.1, [-0.2,2.3,2.7, 0,0.75,0, 1.5]],
+  [56.05, [0.35,2.35,2.6, 0,0.85,0, -1.5]], [60.55, [-0.45,2.2,2.5, 0,0.85,0, 1.5]], [78.35, [0.55,1.6,3.0, 0,0.75,0.3, -2]], [85.65, [0.2,2.8,3.6, 0,1.05,0, 1.5]], [100.95, [-0.3,2.2,5.4, 0,0.65,0.3, -2]]];
+for (const [t, pose] of WHIPS.sort((a, b) => a[0] - b[0])) {
+  CAM0.sort((a, b) => a[0] - b[0]);
   const before = [...CAM0].reverse().find((x) => x[0] < t - 0.55);
-  for (let i = CAM0.length - 1; i >= 0; i--) if (CAM0[i][0] >= t - 0.55 && CAM0[i][0] <= t + 0.45) CAM0.splice(i, 1);
+  for (let i = CAM0.length - 1; i >= 0; i--) if (CAM0[i][0] >= t - 0.55 && CAM0[i][0] <= t + 1.0) CAM0.splice(i, 1);
   CAM0.push([t - 0.5, before[1].slice()], [t, pose, { whip: true }], [t + 0.45, pose.map((v, i) => (i === 2 ? v - 0.12 : v)), { macro: true }]);
 }
 CAM0.sort((a, b) => a[0] - b[0]);
@@ -300,7 +303,7 @@ function chapters(t, P, held) {
   // vents and air
   for (const [v, at, at2] of [[vLow, 48.4, 50.55], [vHigh, 49.2, 51.2]]) { v.hole.visible = t >= at; v.hole.scale.setScalar(Math.max(0.01, back(t, at, 0.25))); v.g.visible = t >= at2; const u = k(t, at2, at2+0.45); v.g.position.x = DL/2 + 0.028 + (1-u)*0.5; v.spin.rotation.z = (t > 95 && t < 97.6 && v === vLow) ? 0.78*(1 - k(t,95.5,96.0) + k(t,97.35,97.6)) : (1-u)*6 + (t < 54 ? Math.sin(t*3.2)*0.8 : 0.75); }
   drill.visible = (t > 48.0 && t < 49.7) || (t > 87.9 && t < 89.6);
-  if (t < 60) { const up = t > 48.85; const tgt = V(dx + Math.sin(-1.2)*0.02, drum.position.y + (up ? 0.17 : -0.17), 0); drill.position.set(tgt.x - 0.03, tgt.y, DL/2 + 0.14 + Math.abs(Math.sin(t*3.9))*0.05); drill.rotation.set(0, 0.0, Math.sin(t*70)*0.03); }
+  if (t < 60) { const up = k(t, 48.7, 49.05); const tgt = V(dx + Math.sin(-1.2)*0.02, drum.position.y - 0.17 + 0.34*up, 0); drill.position.set(tgt.x - 0.03, tgt.y, DL/2 + 0.14 + Math.abs(Math.sin(t*3.9))*0.05); drill.rotation.set(0, 0.0, Math.sin(t*70)*0.03); }
   else { drill.position.set(dx, drum.position.y + 0.36, DR + 0.42 - 0.12*win(88.2, 89.2)); drill.rotation.set(-0.5, 0, Math.sin(t*70)*0.03); }
   const blocked = win(45.5, 47.5), flow = win(49.6, 53.6);
   arrows.forEach((a, i) => { const u = (t*0.9 + i/6) % 1; a.visible = blocked > 0.05 || flow > 0.05;
@@ -314,7 +317,7 @@ function chapters(t, P, held) {
   meats.forEach((m, i) => { m.visible = onCoals || grilled; const land = k(t, 54.7 + i*0.25, 55.2 + i*0.25); m.position.y = onCoals ? -0.2 + (1-land)*0.8 : -0.015 + (t < 62.1 ? (1 - k(t,61.3,61.8))*0.7 : 0); m.userData.m.color.set('#c8423f').lerp(new THREE.Color(onCoals ? '#17100c' : '#7a3520'), onCoals ? k(t,55.4,56.7) : k(t,62.2,63.4)); });
   black(t, win(55.6, 58.4, 0.5), dx, drum.position.y - 0.05, 0.05, 0.9);
   ribs.visible = (t > 80.6 && t < 87.6); ribs.position.y = -0.02; ribM.color.set(t < 86.3 ? '#8a3a1e' : '#e88a93'); if (t > 84.9 && t < 86.3) ribM.color.set('#2a150c');
-  fumes(t, (1 - Math.min(1, win(52.2, 54.0) + win(61.6, 63.6) + win(64.1, 66.5) + win(94.1, 98.2))) * Math.max(win(19.8, 25.5), win(34.3, 36.6), win(44.4, 45.6), win(51.6, 54.0)*0.8, win(61.4, 68.4), win(74.3, 81), win(87.4, 94)*0.7, win(94.3, 96.3)) * (1 - 0.6*die), dx - 0.15, drum.position.y + (hinge.rotation.x < -0.5 ? 0.05 : DR + 0.02), -0.05);
+  fumes(t, (1 - Math.min(1, win(52.2, 54.0) + win(61.6, 63.6) + win(64.1, 66.5) + win(94.1, 98.2))) * Math.max(win(19.8, 25.5), win(34.3, 36.6), win(44.4, 45.6), win(51.6, 54.0)*0.8, win(61.4, 68.4), win(74.3, 81), win(87.4, 94)*0.7, win(94.3, 96.3)) * (1 - 0.6*die), dx - 0.15, drum.position.y + 0.05 + (DR - 0.03)*(1 - Math.min(1, -hinge.rotation.x/1.2)), -0.05);
   // wheels and three friends
   axle.visible = t > 69.2; axle.position.set(0.46, -DR - 0.28, (1 - k(t,69.2,69.9))*1.0);
   wheels.forEach((w, i) => { const at = 71.2 + i*0.45, u = k(t, at, at+0.6); w.visible = t > at; const wx = dx + 0.46 + (1-u)*1.3; w.position.set(wx, 0.19, w.userData.z + (w.userData.z > 0 ? 0.03 : -0.03)); w.rotation.z = -(wx)*6 - (1-u)*4; });
@@ -322,9 +325,12 @@ function chapters(t, P, held) {
     const spot = [[-1.0, 0.05, Math.PI/2], [1.0, 0.0, -Math.PI/2], [0.75, -0.95, -0.35]][i], from = [[-2.7, 0.3], [2.6, 0.2], [2.4, -1.4]][i];
     const come = k(t, 64.7 + i*0.15, 66.2 + i*0.15), leave = k(t, 68.55 + i*0.1, 69.7 + i*0.1), wlk = come*(1-leave), moving = (come > 0.02 && come < 0.98) || (leave > 0.02 && leave < 0.98), sw = Math.sin(t*10 + i*2);
     const show = t > 64.7 && t < 69.75; friendRoots[i].visible = show; if (!show) return;
-    const fx = from[0] + (spot[0] + (come > 0.9 ? dx : 0) - from[0])*wlk, fz = from[1] + (spot[1] - from[1])*wlk, hold = come > 0.95 && leave < 0.05;
+    const fx = from[0] + (spot[0] + dx*k(come, 0.5, 1) - from[0])*wlk, fz = from[1] + (spot[1] - from[1])*wlk, g2 = k(come, 0.78, 1)*(1 - k(leave, 0, 0.25)), mixA = (a, b) => a.map((v, j) => v + (b[j] - v)*g2);
     const step = (s) => [s*0.14, 0.05 + (moving ? Math.max(0, s*sw)*0.13 : 0), moving ? s*sw*0.25 : 0];
-    man2({ x: fx, z: fz, yaw: moving ? Math.atan2((spot[0]-from[0])*(leave > 0 ? -1 : 1), (spot[1]-from[1])*(leave > 0 ? -1 : 1)) : spot[2], lh: hold ? [0.2, 0.86, 0.46] : [0.3, 0.82, moving ? sw*0.25 : 0.05], rh: hold ? [-0.2, 0.86, 0.46] : [-0.3, 0.82, moving ? -sw*0.25 : 0.05], lean: hold ? 0.3 : 0.04, crouch: hold ? 0.16 + Math.sin(t*9 + i)*0.01 : Math.abs(sw)*0.02, lf: step(1), rf: step(-1), mouth: hold ? 0.3 : 0, frown: hold ? 1 : 0, brow: hold ? -0.6 : 0.3, blink: ((t + i*0.7) % 2.3) < 0.1 });
+    const go = Math.atan2(spot[0]-from[0], spot[1]-from[1]), turnTo = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))*u;
+    const yaw = turnTo(turnTo(go, spot[2], k(come, 0.7, 1)), go + Math.PI, k(leave, 0, 0.3));
+    const armW = moving ? sw*0.25 : 0;
+    man2({ x: fx, z: fz, yaw, lh: mixA([0.3, 0.82, armW + 0.05*(moving ? 0 : 1)], [0.2, 0.86, 0.46]), rh: mixA([-0.3, 0.82, -armW + 0.05*(moving ? 0 : 1)], [-0.2, 0.86, 0.46]), lean: 0.04 + 0.26*g2, crouch: Math.abs(sw)*0.02*(1 - g2) + g2*(0.16 + Math.sin(t*9 + i)*0.01), lf: step(1), rf: step(-1), mouth: 0.3*g2, frown: g2 > 0.5 ? 1 : 0, brow: 0.3 - 0.9*g2, blink: ((t + i*0.7) % 2.3) < 0.1 });
   });
   // plate, tongs, planks
   plate.visible = t > 73.9 && t < 99.2; if (t < 79.0) plate.position.copy(held.l).add(V(0, 0.03, 0.05)); else { const u = k(t,79.0,79.5); const to = V(dx - 0.33, drum.position.y + 0.035, DR + 0.18); plate.position.copy(held.l).lerp(to, u); if (u >= 1) plate.position.copy(to); } plate.rotation.z = Math.sin(t*9)*0.09*win(75.2, 77.0);
@@ -361,8 +367,8 @@ return (f) => {
   // steak: in the hand, thrown, bounces off the closed drum, taken by the cat
   const hit = V(-0.08, DR*2 + 0.05, 0.08), land = V(0.82, 0.045, 0.55);
   steak.visible = t >= 4.85; steak.rotation.set(0,0,0); steak.scale.setScalar(back(t, 4.85, 0.25) || 0.01);
-  if (t < 5.66) steak.position.copy(held.r).add(V(0, 0.02, 0.03));
-  else if (t < 6.08) { const u = (t-5.66)/0.42, from = V(-0.1, 1.34, -0.1); steak.position.copy(from).lerp(hit, u); steak.position.y += Math.sin(u*Math.PI)*0.35; steak.rotation.set(u*9, 0, u*6); }
+  if (t < 5.66) { steak.position.copy(held.r).add(V(0, 0.02, 0.03)); if (t > 5.5) (steak.userData.from ??= V(0,0,0)).copy(steak.position); }
+  else if (t < 6.08) { const u = (t-5.66)/0.42, from = (steak.userData.from ??= V(-0.1, 1.34, -0.1)); steak.position.copy(from).lerp(hit, u); steak.position.y += Math.sin(u*Math.PI)*0.35; steak.rotation.set(u*9, 0, u*6); }
   else if (t < 6.6) { const u = (t-6.08)/0.52; steak.position.copy(hit).lerp(land, u); steak.position.y = hit.y*(1-u*u) + land.y*u*u + Math.sin(u*Math.PI)*0.45; steak.rotation.set(u*7, u*3, 0); }
   else steak.position.copy(land);
   // the cat: comes from the right, grabs it, trots off in front of the drum

@@ -1,3 +1,10 @@
+# v0.5 (2026-12-27)
+- New: animals.js (cat, dog, tiger with an integrated walk/trot gait), hand.js (giant hand that pinches), vehicle.js, water.js; stories/katalog-alam.
+- Camera can `follow` a moving subject.
+- New checks: motioncheck.mjs (every frame: teleports, camera jumps, heads and words out of frame) and audiocheck.py (headroom, clipping, silence).
+- drum-full: 16 whips; fixed pops of the steak, drill, smoke and the three friends.
+- Mixer: music ducks 6 dB (was 3), effects 3 dB, music 3 dB lower under narration.
+
 # v0.4 (2026-12-27)
 From a study of 14 more reference videos (docs/style.md).
 - Camera: fast eased travel (`whip`) and hard `cut` keys.

@@ -13,3 +13,9 @@
 | `yard.js`, `fx.js` | halaman siap pakai; label 3D, ledakan, asap | |
 
 Contoh semua fitur: `stories/katalog`.
+| `animals.js` | kucing, anjing, harimau; jalan, lari kecil, duduk, mengendus | `makeAnimal(scene, {kind, path, acts})` |
+| `hand.js` | tangan raksasa yang mencubit | `makeGiantHand(scene, {path, curl})`, `.pinch()` |
+| `vehicle.js` | pickup, mobil, van | `makeVehicle(scene, {kind, path})` |
+| `water.js` | kolam beriak dan cipratan | `makeWater(scene, {x, z, splashes})` |
+
+Kamera mengikuti subjek: `settings.camera.follow = [{t0, t1, at: () => [x,y,z], ease, amount}]`.

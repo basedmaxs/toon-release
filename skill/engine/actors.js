@@ -20,7 +20,7 @@ export function makeMan(scene, look = {}) {
   const C = { skin: '#eab28c', shirt: '#e0452f', crease: '#b8301f', jeans: '#3f5f9a', hair: '#5b3422', ...look };
   const g = new THREE.Group(); scene.add(g);
   const skin = toon(C.skin), shirt = toon(C.shirt), jeans = toon(C.jeans), shoe = toon('#8a4f2d'), hair = toon(C.hair), dark = toon('#241a17');
-  const torso = new THREE.Group(), head = new THREE.Group(); g.add(torso, head);
+  const torso = new THREE.Group(), head = new THREE.Group(); g.add(torso, head); head.name = 'head';
   mesh(new THREE.LatheGeometry([[0.001,-0.02],[0.145,0],[0.14,0.12],[0.165,0.3],[0.2,0.43],[0.185,0.52],[0.1,0.57],[0.001,0.575]].map(p=>new THREE.Vector2(...p)), 28).scale(1,1,0.68), shirt, torso);
   cyl(0.148, 0.045, dark, torso, [0,0.005,0], 0.008).scale.z = 0.7; box(0.045,0.034,0.01, toon('#e6b84a'), torso, [0,0.005,0.104], 0.004);
   const fold = toon(C.crease);
