@@ -12,5 +12,8 @@ const show = (name, rows) => { console.log(`${name}: ${rows.length}`); rows.slic
 show('object jumps (> 0.3 m in one frame)', group(r.jumps.sort((a, b2) => a.t - b2.t), (x) => `${x.what} r=${x.r}`));
 show('camera jumps', group(r.camera, () => 'camera'));
 show('3D words cut off by the frame', group(r.words, (x) => x.word));
-const h = r.head; console.log(`heads: off screen ${(h.off*100/Math.max(1, h.seen)).toFixed(1)}%  under captions ${(h.caption*100/Math.max(1, h.seen)).toFixed(1)}%  | ${h.spans.slice(0, 30).join(', ')}`);
+const q = [...r.speed].sort((a, b2) => a - b2), at = (k) => Math.round(q[Math.floor(q.length*k)] ?? 0);
+console.log(`picture speed px/s: median ${at(0.5)}  p90 ${at(0.9)}  p99 ${at(0.99)}   (references: median 65-183, p90 160-1060)`);
+const h = r.head; console.log(`first person's head off screen: ${(r.main.off*100/Math.max(1, r.main.seen)).toFixed(1)}%`);
+console.log(`heads: off screen ${(h.off*100/Math.max(1, h.seen)).toFixed(1)}%  under captions ${(h.caption*100/Math.max(1, h.seen)).toFixed(1)}%  | ${h.spans.slice(0, 30).join(', ')}`);
 fs.writeFileSync('motion.json', JSON.stringify(r)); await b.close(); srv.close();

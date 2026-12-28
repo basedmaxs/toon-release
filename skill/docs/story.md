@@ -27,5 +27,6 @@ export function create(scene, fps, frames) { /* bangun sekali */ return (frame) 
 - Bidikan tegak sempit: lebar yang terlihat kira-kira 0,41 x jarak kamera. Pada jarak 5 hanya sekitar 2 m.
 - Kunci `whip` butuh kunci biasa sekitar 0,5 s sebelumnya.
 - Posisi yang bergerak disimpan di satu objek (`S`), lalu dipakai `follow` atau `at`.
+- Tulis kunci kamera sebagai bidikan dasar. Gerak per frasa dan penjagaan kepala ditambahkan engine.
 - Caption ada di sekitar 72 persen tinggi layar; jangan taruh wajah atau benda utama di situ.
 - Jangan menaruh komentar `//` di tengah baris panjang: sisa barisnya ikut mati.

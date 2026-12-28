@@ -1,4 +1,4 @@
-# Serah-terima (ringkasan percakapan, 2026-12-28; versi 0.5.1)
+# Serah-terima (ringkasan percakapan, 2026-12-28; versi 0.6)
 Tempel file ini di chat baru untuk melanjutkan. Pemilik repo berbahasa Indonesia. Jangan menulis token ke file apa pun; minta token baru.
 
 ## Proyek
@@ -20,6 +20,6 @@ Tempel file ini di chat baru untuk melanjutkan. Pemilik repo berbahasa Indonesia
 
 ## Belum selesai
 - Belum ada orang atau agen yang menonton penuh sambil mendengarkan; pemilik diminta melakukannya.
-- Kamera masih lebih tenang daripada referensi yang paling lincah; bidikan dekat sering memotong kepala tokoh.
+- v0.6 menambah gerak kamera per frasa dan penjaga kepala; kecepatan harus diukur pada video jadi dengan `camstats.py`.
 - Hewan, tangan, kendaraan, air baru dipakai di katalog, belum di cerita bernarasi.
 - Token yang pernah ditempel di chat perlu dicabut pemilik.

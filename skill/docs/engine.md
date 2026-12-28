@@ -23,3 +23,8 @@
 
 Pose `makeActor`: `rest present shrug cheer headHands flinch point reach lift carry think lookDown work phone`.
 Wajah: `smile happy surprise sad angry effort`. `acts: [[t, pose, wajah]]`, `path: [[t, x, z]]`.
+
+## Kamera otomatis
+- `camera.keepHeads` (bawaan aktif): kamera mendongak atau mundur dengan halus agar kepala dan label 3D tidak terpotong.
+- `camera.beats` (bawaan dari caption): tiap frasa mendapat sudut baru. `false` mematikan, atau beri daftar detik sendiri.
+- `camera.energy` (bawaan 0.85): besar gerak per frasa. 0 = tanpa gerak.

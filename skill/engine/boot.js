@@ -1,6 +1,7 @@
 import { THREE, toon, mesh, box, cyl, ball, canvasTex, rng, clamp, k, back, V, keyed, glide } from './kit.js';
 import { buildYard } from './yard.js';
-import { makeCamera } from './camera.js';
+import { makeCamera, phraseBeats } from './camera.js';
+import { headFix } from './frame.js';
 import { makeCaptions } from './captions.js';
 import { makeHud } from './hud.js';
 import { makeLook } from './look.js';
@@ -20,10 +21,15 @@ const sun = new THREE.DirectionalLight('#fff0d2', 1.7); sun.position.set(3.5, 6,
   if (S.sign && yard.paintSign) yard.paintSign(S.sign);
   if (S.sky) scene.background.set(S.sky);
   const pip = makePip(gl, scene, W, H, S.pip), hud = makeHud(cam, W, H, [...(S.hud ?? []), ...pip.cards]), finish = makeLook(W, H, { grain: S.grain ?? 1, grades: S.grades });
-  const moveCamera = makeCamera(cam, S.camera), captions = makeCaptions(words, W, H, S.captionY);
+  const planned = S.camera.keys.flatMap((k, i, a) => (k[2]?.whip && i ? [[a[i-1][0], k[0]]] : k[2]?.cut ? [[k[0], k[0]]] : []));
+  const beats = S.camera.beats === false ? [] : S.camera.beats ?? phraseBeats(words, { avoid: planned.flat() });
+  const camera = makeCamera(cam, { ...S.camera, beats }), captions = makeCaptions(words, W, H, S.captionY);
+  const world = (t, f) => { update(f); yard.update(t); };
+  const fix = S.camera.keepHeads === false ? null : headFix(scene, cam, (f) => { const t = f/FPS; world(t, f); camera(t); return { look: camera.aim }; }, { frames: project.frames, fps: FPS });
+  const moveCamera = (t) => camera(t, fix);
   const out = document.getElementById('c'), ctx = out.getContext('2d');
-  window.renderFrame = (f) => { const t = f / FPS; update(f); yard.update(t); moveCamera(t); pip.render(t); gl.render(scene, cam); ctx.drawImage(gl.domElement, 0, 0); finish(ctx, t); hud(ctx, t); captions(ctx, t); };
+  window.renderFrame = (f) => { const t = f / FPS; world(t, f); moveCamera(t); pip.render(t); gl.render(scene, cam); ctx.drawImage(gl.domElement, 0, 0); finish(ctx, t); hud(ctx, t); captions(ctx, t); };
   window.camInfo = { keys: S.camera.keys.length, whips: S.camera.keys.filter((k) => k[2]?.whip).length, cuts: S.camera.keys.filter((k) => k[2]?.cut).length };
-  window.probe = () => probe(scene, cam, (f) => { const t = f/FPS; update(f); yard.update(t); moveCamera(t); }, { frames: project.frames, fps: FPS, planned: S.camera.keys.flatMap((k, i, a) => (k[2]?.whip && i ? [[a[i-1][0], k[0]]] : k[2]?.cut ? [[k[0], k[0]]] : [])) });
+  window.probe = () => probe(scene, cam, (f) => { const t = f/FPS; update(f); yard.update(t); moveCamera(t); }, { frames: project.frames, fps: FPS, planned: [...planned, ...beats.map((b) => [b - 0.1, b + 0.3])] });
   window.ready = true;
 } catch (e) { console.log(e.stack); window.err = String(e.stack || e); } })();

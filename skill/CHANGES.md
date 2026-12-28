@@ -1,3 +1,8 @@
+# v0.6 (2026-12-28)
+- Head-safe framing (frame.js): before drawing, every frame is checked; the camera tilts or pulls back, smoothly, so heads and 3D words are not cut by the frame edge.
+- Phrase beats (camera.js): every phrase of the narration gets a fresh angle (orbit, push or pull, roll). `camera.beats: false` or `camera.energy` tune it.
+- motioncheck reports an estimate of picture speed and the first person's head separately.
+
 # v0.5.1 (2026-12-28)
 - Documentation rewritten to match the engine (SKILL.md, story.md, engine.md, blueprint, readme).
 - New template story `stories/mulai`.
