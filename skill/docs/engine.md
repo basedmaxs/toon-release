@@ -1,21 +1,25 @@
 # Modul engine
 | Modul | Guna | Pakai di `story.js` |
 |---|---|---|
-| `camera.js` | gerak tak pernah diam; `{whip:true}` pindah cepat, `{cut:true}` potong | kunci `[t, pose, opsi]` |
-| `hud.js` | grafis layar | `settings.hud = [{type, t0, t1, at atau xy, ...}]`: skip, rewind, check, cross, value, counter, card, bubble, arrow, spin, spot, note |
-| `pip.js` | kartu tampilan dekat dari kamera kedua | `settings.pip = [{t0, t1, pos, look, fov, xy, title}]` |
-| `look.js` | butiran kertas, tint | `settings.grain`, `settings.grades` |
-| `actions.js` | aktor siap pakai (jalan, 15 pose, wajah) | `makeActor(scene, {path, acts, look})` |
-| `actors.js` | tubuh; `look.long`, `look.scale`, warna | dipakai `makeActor` atau langsung |
-| `diorama.js` | pulau berpenampang tanah, ruang terbuka | `settings.yard = false`, lalu `platform()` / `room()` |
-| `xray.js` | tembus pandang | `xray(group, on, keep)` |
-| `weather.js` | hujan, salju | `weather(scene, ...)(t, jumlah)` |
-| `yard.js`, `fx.js` | halaman siap pakai; label 3D, ledakan, asap | |
-
-Contoh semua fitur: `stories/katalog`.
-| `animals.js` | kucing, anjing, harimau; jalan, lari kecil, duduk, mengendus | `makeAnimal(scene, {kind, path, acts})` |
+| `camera.js` | gerak tak pernah diam, whip, cut, mengikuti subjek | `settings.camera` |
+| `hud.js` | grafis layar | `settings.hud`, tipe: `skip rewind check cross value counter card bubble arrow spin spot note` |
+| `pip.js` | kartu tampilan dekat dari kamera kedua | `settings.pip` |
+| `look.js` | butiran kertas, tint warna | `settings.grain`, `settings.grades` |
+| `captions.js` | caption dua kata | otomatis, `settings.captionY` |
+| `actions.js` | aktor siap pakai | `makeActor(scene, {fps, seconds, path, acts, look, facing})` |
+| `actors.js` | tubuh orang; `look`: warna, `long`, `scale` | lewat `makeActor` atau langsung |
+| `acting.js` | pegas untuk ancang-ancang dan gerak susulan | `springTrack(target, frames, fps)` |
+| `animals.js` | `cat`, `dog`, `tiger`; aksi `stand sit sniff look` | `makeAnimal(scene, {kind, path, acts})` |
 | `hand.js` | tangan raksasa yang mencubit | `makeGiantHand(scene, {path, curl})`, `.pinch()` |
-| `vehicle.js` | pickup, mobil, van | `makeVehicle(scene, {kind, path})` |
-| `water.js` | kolam beriak dan cipratan | `makeWater(scene, {x, z, splashes})` |
+| `vehicle.js` | `pickup`, `car`, `van` | `makeVehicle(scene, {kind, color, path})` |
+| `water.js` | kolam beriak, cipratan | `makeWater(scene, {x, z, w, d, splashes})` |
+| `weather.js` | hujan, salju | `weather(scene, {kind})(t, jumlah)` |
+| `diorama.js` | pulau berpenampang tanah, ruang terbuka | `platform()`, `room()` |
+| `yard.js` | halaman belakang siap pakai | `settings.yard` |
+| `fx.js` | label 3D, ledakan benturan, asap | `label()`, `impacts()`, `smoke()` |
+| `xray.js` | tembus pandang | `xray(group, on, keep)` |
+| `probe.js` | pemeriksa setiap frame | dipakai `tools/motioncheck.mjs` |
+| `kit.js`, `boot.js` | material kartun, bentuk dasar, penyambung halaman | |
 
-Kamera mengikuti subjek: `settings.camera.follow = [{t0, t1, at: () => [x,y,z], ease, amount}]`.
+Pose `makeActor`: `rest present shrug cheer headHands flinch point reach lift carry think lookDown work phone`.
+Wajah: `smile happy surprise sad angry effort`. `acts: [[t, pose, wajah]]`, `path: [[t, x, z]]`.

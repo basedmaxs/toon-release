@@ -99,8 +99,8 @@ return (f) => {
   // steak: in the hand, thrown, bounces off the closed drum, taken by the cat
   const hit = V(-0.08, DR*2 + 0.05, 0.08), land = V(0.82, 0.045, 0.55);
   steak.visible = t >= 4.85; steak.rotation.set(0,0,0); steak.scale.setScalar(back(t, 4.85, 0.25) || 0.01);
-  if (t < 5.66) steak.position.copy(held.r).add(V(0, 0.02, 0.03));
-  else if (t < 6.08) { const u = (t-5.66)/0.42, from = V(-0.1, 1.34, -0.1); steak.position.copy(from).lerp(hit, u); steak.position.y += Math.sin(u*Math.PI)*0.35; steak.rotation.set(u*9, 0, u*6); }
+  if (t < 5.66) { steak.position.copy(held.r).add(V(0, 0.02, 0.03)); if (t > 5.5) (steak.userData.from ??= V(0,0,0)).copy(steak.position); }
+  else if (t < 6.08) { const u = (t-5.66)/0.42, from = (steak.userData.from ??= V(-0.1, 1.34, -0.1)); steak.position.copy(from).lerp(hit, u); steak.position.y += Math.sin(u*Math.PI)*0.35; steak.rotation.set(u*9, 0, u*6); }
   else if (t < 6.6) { const u = (t-6.08)/0.52; steak.position.copy(hit).lerp(land, u); steak.position.y = hit.y*(1-u*u) + land.y*u*u + Math.sin(u*Math.PI)*0.45; steak.rotation.set(u*7, u*3, 0); }
   else steak.position.copy(land);
   // the cat: comes from the right, grabs it, trots off in front of the drum

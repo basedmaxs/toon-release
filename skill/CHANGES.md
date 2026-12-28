@@ -1,3 +1,8 @@
+# v0.5.1 (2026-12-28)
+- Documentation rewritten to match the engine (SKILL.md, story.md, engine.md, blueprint, readme).
+- New template story `stories/mulai`.
+- drum10: the thrown steak no longer snaps (the fix from drum-full); CI now motion-checks every story and renders only frames that exist.
+
 # v0.5 (2026-12-27)
 - New: animals.js (cat, dog, tiger with an integrated walk/trot gait), hand.js (giant hand that pinches), vehicle.js, water.js; stories/katalog-alam.
 - Camera can `follow` a moving subject.

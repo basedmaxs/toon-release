@@ -37,4 +37,4 @@ Pola yang berulang:
 - **Skala kontras**: benda atau tokoh sangat besar di samping yang kecil.
 - Caption sekitar 69-72% tinggi layar, garis tepi tipis. Tekstur butiran kertas dan bercak halus di seluruh gambar.
 
-Yang belum ditiru kit: hewan berkaki empat yang luwes, tangan raksasa dengan jari yang bisa mencubit, kendaraan, air dengan riak.
+Status di kit (v0.5): hewan, tangan raksasa, kendaraan, dan air sudah ada dalam bentuk sederhana (`stories/katalog-alam`), belum dipakai di cerita bernarasi.
