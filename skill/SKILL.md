@@ -2,7 +2,7 @@
 name: toonmatch
 description: Make a 9:16, 60 fps cel-shaded explainer short from a voice recording (toon 3D with ink outlines, a camera that never stops and whips to close-ups, volumetric people, animals, a giant hand, vehicles, water, cut-open island worlds, overlay graphics, 3D word labels, two-word captions, original music and effects). Use when the person asks for the toon style or toonmatch.
 ---
-# toonmatch v0.6
+# toonmatch v0.6.1
 Read `docs/story.md` (how to write a story), `docs/engine.md` (every module) and `docs/style.md` (what the references do). `stories/mulai` is the template to copy. `stories/katalog` and `stories/katalog-alam` show every feature, `stories/drum-full` is a full 104 s narrated story.
 
 ## Steps

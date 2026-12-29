@@ -27,4 +27,5 @@ Wajah: `smile happy surprise sad angry effort`. `acts: [[t, pose, wajah]]`, `pat
 ## Kamera otomatis
 - `camera.keepHeads` (bawaan aktif): kamera mendongak atau mundur dengan halus agar kepala dan label 3D tidak terpotong.
 - `camera.beats` (bawaan dari caption): tiap frasa mendapat sudut baru. `false` mematikan, atau beri daftar detik sendiri.
-- `camera.energy` (bawaan 0.85): besar gerak per frasa. 0 = tanpa gerak.
+- `camera.energy` (bawaan 1): besar gerak per frasa. 0 = tanpa gerak.
+- `object.userData.keep = [[x,y,z], ...]`: titik benda utama yang tidak boleh terpotong pada bidikan lebar.

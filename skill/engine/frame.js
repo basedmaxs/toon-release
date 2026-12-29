@@ -5,12 +5,12 @@ import { THREE } from './kit.js';
 export function headFix(scene, cam, step, { frames, fps, every = 2 }) {
   const n = Math.ceil(frames/every), pull = new Float32Array(n).fill(1), tilt = new Float32Array(n);
   const test = new THREE.PerspectiveCamera(cam.fov, cam.aspect, cam.near, cam.far), pos = new THREE.Vector3(), aim = new THREE.Vector3(), dir = new THREE.Vector3(), v = new THREE.Vector3(), p = new THREE.Vector3(), s = new THREE.Vector3();
-  let heads = null, labels = null;
+  let heads = null, labels = null, kept = null;
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   const place = (c, look, k, t) => { test.position.copy(look).addScaledVector(v.subVectors(c, look), k); test.up.copy(cam.up); test.lookAt(look.x, look.y + t, look.z); test.updateMatrixWorld(true); };
   for (let i = 0; i < n; i++) {
     const info = step(i*every);                                   // moves the world and the uncorrected camera
-    if (!heads) { heads = []; scene.traverse((o) => { if (o.name === 'head') heads.push(o); }); labels = []; scene.traverse((o) => { if (o.name === 'label') labels.push(o); }); }
+    if (!heads) { heads = []; scene.traverse((o) => { if (o.name === 'head') heads.push(o); }); labels = []; scene.traverse((o) => { if (o.name === 'label') labels.push(o); }); kept = []; scene.traverse((o) => { if (o.userData.keep) kept.push(o); }); }
     scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
     pos.copy(cam.position); aim.fromArray(info.look);
     const list = [];
@@ -21,6 +21,8 @@ export function headFix(scene, cam, step, { frames, fps, every = 2 }) {
     const words = [];
     for (const l of labels) { if (!shown(l) || l.scale.x < 0.9 || l.scale.y < 0.9) continue; p.setFromMatrixPosition(l.matrixWorld).project(cam); if (p.z >= 1 || Math.abs(p.x) > 1.35 || Math.abs(p.y) > 1.3) continue;
       const { w, h } = l.userData; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) words.push(new THREE.Vector3(a*w*0.47, b*h*0.32, 0).applyMatrix4(l.matrixWorld)); }
+    // the story's main things: object.userData.keep = [[x,y,z], ...] (local). Only in wide shots, so a close-up stays close.
+    if (pos.distanceTo(aim) > 3.7) for (const o of kept) { if (!shown(o)) continue; for (const q of o.userData.keep) { const w = new THREE.Vector3(...q).applyMatrix4(o.matrixWorld), a = v.copy(w).project(cam); if (a.z < 1 && Math.abs(a.x) < 1.4 && Math.abs(a.y) < 1.2) words.push(w); } }
     if (!list.length && !words.length) continue;
     const fits = () => words.every((q) => { v.copy(q).project(test); return Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95; }) && list.every(({ p: c, top }) => { const a = v.copy(top).project(test), y = a.y, x = a.x; return y < 0.9 && Math.abs(x) < 0.84 && v.copy(c).project(test).y > -0.95; });
     let best = null;

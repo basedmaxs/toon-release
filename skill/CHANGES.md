@@ -1,3 +1,7 @@
+# v0.6.1 (2026-12-29)
+- Phrase beats also pan sideways and keep sliding; slower 0.42 s travel. The measured v0.6 render barely panned more than v0.5.
+- `userData.keep`: main objects stay whole in wide shots. motioncheck's speed estimate now matches how camstats measures.
+
 # v0.6 (2026-12-28)
 - Head-safe framing (frame.js): before drawing, every frame is checked; the camera tilts or pulls back, smoothly, so heads and 3D words are not cut by the frame edge.
 - Phrase beats (camera.js): every phrase of the narration gets a fresh angle (orbit, push or pull, roll). `camera.beats: false` or `camera.energy` tune it.

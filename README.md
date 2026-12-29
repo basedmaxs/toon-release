@@ -3,7 +3,7 @@ Skill **toonmatch**: video penjelas 9:16 (60 fps) bergaya kartun 3D dari rekaman
 
 ![contoh](images/contoh.jpg)
 
-**Versi 0.6.** Satu video penuh 104 detik sudah dibuat; cerita baru cukup folder baru di `skill/stories/`.
+**Versi 0.6.1.** Satu video penuh 104 detik sudah dibuat; cerita baru cukup folder baru di `skill/stories/`.
 
 [![check](https://github.com/basedmaxs/toon-release/actions/workflows/check.yml/badge.svg)](https://github.com/basedmaxs/toon-release/actions/workflows/check.yml)
 

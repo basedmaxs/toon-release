@@ -1,7 +1,7 @@
 // Looks at EVERY frame without drawing it: teleporting objects, camera jumps, heads off screen or under the captions, cut-off 3D words.
 import { THREE } from './kit.js';
 export function probe(scene, cam, step, { frames, fps, planned = [] }) {   // planned: [[t0, t1]] whips and cuts
-  const list = [], v = new THREE.Vector3(), prev = new Map(), out = { jumps: [], camera: [], head: { seen: 0, off: 0, caption: 0, spans: [] }, main: { seen: 0, off: 0 }, words: [], speed: [] };
+  const list = [], v = new THREE.Vector3(), prev = new Map(), out = { jumps: [], camera: [], head: { seen: 0, off: 0, caption: 0, spans: [] }, main: { seen: 0, off: 0 }, words: [], speed: [], zoom: [] };
   const anchors = []; let before = null, first = null;
   let pc = null, pl = null, dirty = true;
   const collect = () => { list.length = 0; scene.traverse((o) => { if (o.isMesh && !(o.parent?.isMesh && o.material.side === THREE.BackSide && o.material.isMeshBasicMaterial) && !o.isInstancedMesh) { o.geometry.computeBoundingSphere(); list.push(o); } }); };
@@ -11,9 +11,11 @@ export function probe(scene, cam, step, { frames, fps, planned = [] }) {   // pl
   for (let f = 0; f < frames; f++) {
     const t = f/fps; step(f); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); if (dirty) { collect(); dirty = false; }
     cam.getWorldDirection(look);
-    // apparent picture speed: points that stood still in the world, 5 m ahead of the previous camera
-    if (before) { let sum = 0, m = 0; for (const a of before) { const [x, y, z] = ndc(a.p); if (z < 1) { sum += Math.hypot((x - a.x)*540, (y - a.y)*960); m++; } } if (m) out.speed.push(sum/m*fps); }
-    before = [[-1.2,-1.6],[1.2,-1.6],[-1.2,1.6],[1.2,1.6],[0,0]].map(([ax, ay]) => { const p = new THREE.Vector3(ax*0.9, ay*0.9, -6).applyMatrix4(cam.matrixWorld); const [x, y] = ndc(p); return { p, x, y }; });
+    // apparent picture speed, measured like camstats.py: how far the MIDDLE of the picture travels (pan), and how much it grows (zoom)
+    if (before) { const [a0, a1, a2] = before.map((a) => { const [x, y] = ndc(a.p); return [(x - a.x)*540, (y - a.y)*960, x*540, y*960, a.x*540, a.y*960]; });
+      out.speed.push(Math.hypot(a0[0], a0[1])*fps);
+      out.zoom.push(Math.abs(Math.hypot(a1[2] - a2[2], a1[3] - a2[3])/Math.hypot(a1[4] - a2[4], a1[5] - a2[5]) - 1)*100*fps); }
+    before = [[0, 0], [-0.9, 0.9], [0.9, -0.9]].map(([ax, ay]) => { const p = new THREE.Vector3(ax, ay*1.4, -6).applyMatrix4(cam.matrixWorld); const [x, y] = ndc(p); return { p, x, y }; });
     if (pc) { const move = cam.position.distanceTo(pc), turn = look.angleTo(pl)*180/Math.PI; if ((move > 0.3 || turn > 6) && !planned.some(([a, b]) => t >= a - 0.02 && t <= b + 0.02)) out.camera.push({ t: +t.toFixed(2), move: +move.toFixed(2), turn: +turn.toFixed(1) }); }
     pc = cam.position.clone(); pl = look.clone();
     for (const o of list) {
