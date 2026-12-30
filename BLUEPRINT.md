@@ -16,6 +16,11 @@ push.sh ──> branch proj-<nama> ──> render: check -> potongan paralel -> 
 
 Aturan utama: **cerita tidak mengubah engine.** Rincian modul: `skill/docs/engine.md`. Kontrak `story.js`: `skill/docs/story.md`.
 
+## Kamera otomatis
+Cerita menulis bidikan dasar; engine menambah dua hal sebelum render:
+1. **Gerak per frasa** (`camera.js`): sudut, jarak, dan geseran baru dari waktu caption.
+2. **Penjaga bingkai** (`frame.js`): semua frame disimulasikan sekali, lalu kamera mendongak atau mundur dengan halus agar kepala, label 3D, dan benda `userData.keep` tidak terpotong. Hasilnya sama di setiap potongan render.
+
 ## Pagar pengaman
 | Pagar | Menangkap |
 |---|---|
@@ -39,4 +44,4 @@ Lolos pagar **bukan** berarti videonya bagus. Gambar, gerak, dan suara tetap har
 1. Cerita bernarasi kedua: ujian bagi aktor siap pakai dan dunia berpulau.
 2. Hewan, tangan, kendaraan, dan air dipakai dalam cerita bernarasi, lalu diperhalus.
 3. Wajah dan tangan orang lebih halus.
-4. Bidikan dekat yang lebih jarang memotong kepala.
+4. Kamera selincah referensi paling aktif (puncak geser sekitar 1000 px/s; v0.6.1 terukur 415) tanpa memotong label.

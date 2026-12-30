@@ -1,6 +1,7 @@
 # v0.6.1 (2026-12-29)
 - Phrase beats also pan sideways and keep sliding; slower 0.42 s travel. The measured v0.6 render barely panned more than v0.5.
 - `userData.keep`: main objects stay whole in wide shots. motioncheck's speed estimate now matches how camstats measures.
+- Docs: blueprint, module list and readme describe the automatic camera.
 
 # v0.6 (2026-12-28)
 - Head-safe framing (frame.js): before drawing, every frame is checked; the camera tilts or pulls back, smoothly, so heads and 3D words are not cut by the frame edge.

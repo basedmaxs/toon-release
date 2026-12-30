@@ -18,6 +18,7 @@
 | `yard.js` | halaman belakang siap pakai | `settings.yard` |
 | `fx.js` | label 3D, ledakan benturan, asap | `label()`, `impacts()`, `smoke()` |
 | `xray.js` | tembus pandang | `xray(group, on, keep)` |
+| `frame.js` | penjaga bingkai: kepala, label, dan benda utama tidak terpotong | otomatis; `camera.keepHeads: false` mematikan |
 | `probe.js` | pemeriksa setiap frame | dipakai `tools/motioncheck.mjs` |
 | `kit.js`, `boot.js` | material kartun, bentuk dasar, penyambung halaman | |
 

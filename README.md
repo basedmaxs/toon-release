@@ -3,12 +3,12 @@ Skill **toonmatch**: video penjelas 9:16 (60 fps) bergaya kartun 3D dari rekaman
 
 ![contoh](images/contoh.jpg)
 
-**Versi 0.6.1.** Satu video penuh 104 detik sudah dibuat; cerita baru cukup folder baru di `skill/stories/`.
+**Versi 0.6.1.** Video penuh 104 detik: [drum-pemanggang-toon-v061.mp4](https://github.com/basedmaxs/toon-release/releases/download/videos/drum-pemanggang-toon-v061.mp4); cerita baru cukup folder baru di `skill/stories/`.
 
 [![check](https://github.com/basedmaxs/toon-release/actions/workflows/check.yml/badge.svg)](https://github.com/basedmaxs/toon-release/actions/workflows/check.yml)
 
 ## Isi
-- Kamera yang tidak pernah diam, whip ke bidikan dekat, dan mengikuti subjek.
+- Kamera yang tidak pernah diam: sudut baru tiap frasa, whip ke bidikan dekat, mengikuti subjek, dan menjaga kepala serta label tetap utuh.
 - Orang dengan 14 pose, kucing, anjing, harimau, tangan raksasa, kendaraan, air beriak.
 - Halaman siap pakai, pulau berpenampang tanah, tembus pandang, hujan, salju, malam.
 - Grafis layar, kartu tampilan dekat, label 3D, caption dua kata.
