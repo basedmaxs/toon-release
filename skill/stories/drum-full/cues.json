@@ -24,8 +24,8 @@
  },
  {
   "t": 1.52,
-  "sfx": "steam_hiss",
-  "level": -20
+  "sfx": "spray",
+  "level": -18
  },
  {
   "t": 2.42,
@@ -84,8 +84,9 @@
  },
  {
   "t": 7.22,
-  "sfx": "scrape",
-  "level": -14
+  "sfx": "grinder",
+  "level": -14,
+  "dur": 1.1
  },
  {
   "t": 7.62,
@@ -93,9 +94,9 @@
   "level": -18
  },
  {
-  "t": 7.7,
-  "sfx": "scrape",
-  "level": -15
+  "t": 7.62,
+  "sfx": "meow",
+  "level": -17
  },
  {
   "t": 8.0,
@@ -276,8 +277,8 @@
  },
  {
   "t": 31.0,
-  "sfx": "knock",
-  "level": -13
+  "sfx": "hammer",
+  "level": -14
  },
  {
   "t": 31.4,
@@ -356,8 +357,9 @@
  },
  {
   "t": 48.4,
-  "sfx": "scrape",
-  "level": -18
+  "sfx": "drill",
+  "level": -17,
+  "dur": 0.55
  },
  {
   "t": 49.15,
@@ -366,8 +368,9 @@
  },
  {
   "t": 49.2,
-  "sfx": "scrape",
-  "level": -18
+  "sfx": "drill",
+  "level": -17,
+  "dur": 0.55
  },
  {
   "t": 50.6,
@@ -569,8 +572,9 @@
  },
  {
   "t": 72.1,
-  "sfx": "scrape",
-  "level": -20
+  "sfx": "freewheel",
+  "level": -20,
+  "dur": 0.9
  },
  {
   "t": 72.8,
@@ -649,8 +653,9 @@
  },
  {
   "t": 88.2,
-  "sfx": "scrape",
-  "level": -18
+  "sfx": "drill",
+  "level": -16,
+  "dur": 1.2
  },
  {
   "t": 89.35,

@@ -24,8 +24,8 @@
  },
  {
   "t": 1.52,
-  "sfx": "steam_hiss",
-  "level": -20
+  "sfx": "spray",
+  "level": -18
  },
  {
   "t": 2.42,
@@ -79,8 +79,9 @@
  },
  {
   "t": 7.22,
-  "sfx": "scrape",
-  "level": -14
+  "sfx": "grinder",
+  "level": -14,
+  "dur": 1.1
  },
  {
   "t": 7.62,
@@ -88,9 +89,9 @@
   "level": -18
  },
  {
-  "t": 7.7,
-  "sfx": "scrape",
-  "level": -15
+  "t": 7.62,
+  "sfx": "meow",
+  "level": -17
  },
  {
   "t": 8.0,

@@ -1,16 +1,14 @@
-# SFX stem, SYNTHESIZED (sfxlib.py recipes + the story's own audio/story_sfx.py). No recordings, no downloads, no licence strings attached.
+# SFX stem, rendered with earshot (https://github.com/Leonxlnx/earshot, MIT): sounds made in code, no recordings to license.
 # Per story you write audio/cues.json only, a list of:
 #   {"t": 2.40, "sfx": "slam", "level": -8, "pan": 0.0}
-#   {"t": 0.00, "sfx": "wind", "params": {"gust": 0.8}, "kind": "bed", "level": -29, "dur": 12.0}
-# Cue keys: t (s) | sfx (recipe name) | params {recipe arguments} | dur | seed | level (LU vs the voice, max momentary for events, integrated for beds)
-#           pan, pan_to (moving sound) | kind event|bed | anchor start|peak|end (which point of the sound sits on t)
-#           dist 0..1 (far = darker + roomier) | reverb 0..1 | lp, hp (Hz) | pitch (semitones) | reverse | fade_in, fade_out | note (free text)
-# Every distinct sound renders ONCE, in parallel on all CPU cores, and is cached in _cache/ (a rerun with the same cues takes about a second).
-#   python3 audio/sfx.py --list                       every recipe with its tags
-#   python3 audio/sfx.py --render creak f0=90 d=1.2   writes creak.wav so you can listen to one recipe
+#   {"t": 0.00, "sfx": "rain", "kind": "bed", "level": -29, "dur": 12.0}
+# Cue keys: t (s) | sfx (a short name in sfxnames.py, or an earshot id like "cat/meow") | dur | seed | level (LU vs the voice)
+#           pan, pan_to | kind event|bed | anchor start|peak|end | dist 0..1 | reverb 0..1 | lp, hp (Hz) | pitch | reverse | fade_in, fade_out | note
+#   python3 audio/sfx.py --list                  the short names
+#   python3 audio/sfx.py --render meow           writes meow.wav
 import difflib
 import functools
-import inspect
+import tempfile
 import json
 import os
 import re
@@ -20,19 +18,30 @@ import numpy as np
 from dsp import SR, ns, dbg, hp, lp, fades, pan, st, place, momentary_max, integrated, make_ir, convolve_st, write_wav
 import parallel as P
 import timeline as T
-import sfxlib
-try:
-    import story_sfx          # noqa: F401  (registers the story's own recipes in sfxlib.REG)
-except ImportError as _e:
-    if "story_sfx" not in str(_e):
-        raise
-REG = sfxlib.REG
+import sfxnames
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 N = ns(T.DUR)
 SFX_DB = -6.0            # events sit 6 dB under their naive level (standard mix rule)
 PEAK_UNDER_VOICE_DB = 1.5  # an event's sample peak never exceeds the voice's sample peak minus this (short clicks would otherwise need huge gain)
-CODE = lambda: P.source_hash("sfxlib.py", "sfx.py", "dsp.py", "instruments.py", "story_sfx.py")
+CODE = lambda: P.source_hash("sfx.py", "sfxnames.py", "dsp.py")
+
+
+def synth(sound, seed, dur=None):
+    """one earshot sound as (2, n) float at SR"""
+    from earshot.make import make
+    import soundfile as sf
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "s.wav")
+        make(sound=sound, out=out, seed=int(seed) % 100000, **({"dur": float(dur)} if dur else {}))
+        x, sr = sf.read(out, always_2d=True)
+    x = x.T
+    if x.shape[0] == 1:
+        x = np.repeat(x, 2, axis=0)
+    if sr != SR:
+        n = int(round(x.shape[1] * SR / sr))
+        x = np.stack([np.interp(np.arange(n) * sr / SR, np.arange(x.shape[1]), ch) for ch in x])
+    return x
 
 
 class Cue:
@@ -51,13 +60,16 @@ class Cue:
         self.applied = self.naive + (SFX_DB if self.kind == "event" else 0.0)
         self.fx = {k: d[k] for k in ("dist", "reverb", "lp", "hp", "pitch", "reverse", "fade_in", "fade_out") if k in d}
         self.note = d.get("note", "")
-        if self.name not in REG:
-            close = difflib.get_close_matches(self.name, list(REG), 3)
-            raise SystemExit(f"cue {i} (t={self.t}): no SFX recipe '{self.name}'." + (f" Did you mean: {', '.join(close)}?" if close else "") +
-                             " List: python3 audio/sfx.py --list. A sound that is specific to this story is written in audio/story_sfx.py (docs/audio.md).")
-        self.desc = REG[self.name]["help"] + (f" {json.dumps(self.params)}" if self.params else "")
+        try:
+            self.sound, default = sfxnames.resolve(self.name)
+        except KeyError:
+            close = difflib.get_close_matches(self.name, list(sfxnames.ALIASES) + sorted(sfxnames.ids()), 3)
+            raise SystemExit(f"cue {i} (t={self.t}): no sound '{self.name}'." + (f" Did you mean: {', '.join(close)}?" if close else "") + " List: python3 audio/sfx.py --list")
+        if self.dur is None and self.kind == "event":
+            self.dur = default
+        self.desc = self.sound
         self.measured = None
-        self.key = P.key_of("sfx", CODE(), self.name, self.params, self.dur, self.seed, self.kind, self.p, self.p_to, self.fx)
+        self.key = P.key_of("sfx", CODE(), self.sound, self.params, self.dur, self.seed, self.kind, self.p, self.p_to, self.fx)
 
 
 @functools.lru_cache(maxsize=4)
@@ -67,13 +79,7 @@ def _ir(rt):
 
 def _process(c):
     """recipe -> processed stereo sound (unit level) and its measured loudness"""
-    r = np.random.default_rng(c.seed)
-    rec = REG[c.name]
-    kw = dict(c.params)
-    if c.dur is not None and "d" in inspect.signature(rec["fn"]).parameters:
-        kw["d"] = float(c.dur)
-    x = np.asarray(rec["fn"](r, **kw), float)
-    x = np.nan_to_num(x)
+    x = np.nan_to_num(np.asarray(synth(c.sound, c.seed, c.dur), float))
     fx = c.fx
     if fx.get("pitch"):
         ratio = 2 ** (float(fx["pitch"]) / 12)
@@ -175,9 +181,9 @@ def _task(c):          # module-level so worker processes can import it
 
 
 def _list():
-    for name in sorted(REG):
-        r = REG[name]
-        print(f"{name:<14} {'' if r['d'] is None else str(r['d']) + ' s':<8} {r['help']}   [{r['tags']}]")
+    for name, (sound, dur) in sorted(sfxnames.ALIASES.items()):
+        print(f"{name:<14} {sound:<22} {'' if dur is None else str(dur) + ' s'}")
+    print(f"plus any of the {len(sfxnames.ids())} earshot ids")
 
 
 def _cli():
@@ -187,26 +193,12 @@ def _cli():
     elif a[0] == "--list":
         _list()
     elif a[0] == "--render":
-        name, kv, out = a[1], {}, f"{a[1]}.wav"
-        i = 2
-        while i < len(a):
-            if a[i] == "-o":
-                out = a[i + 1]
-                i += 2
-                continue
-            k, v = a[i].split("=", 1)
-            try:
-                kv[k] = json.loads(v)
-            except ValueError:
-                kv[k] = v
-            i += 1
-        d = kv.pop("d", None)
-        seed = kv.pop("seed", 1)
-        c = Cue({"t": 0, "sfx": name, "params": kv, **({"dur": d} if d else {}), "seed": seed}, 0)
-        x, cur = _process(c)
-        x = x / (np.abs(x).max() + 1e-9) * 0.7
-        write_wav(out, x, 16)
-        print(f"{out}: {x.shape[1] / SR:.2f} s")
+        name = a[1]
+        c = Cue({"t": 0, "sfx": name, "seed": 1}, 0)
+        x, _ = _process(c)
+        out = name.replace("/", "_") + ".wav"
+        write_wav(out, x / (np.abs(x).max() + 1e-9) * 0.7, 16)
+        print(f"{out}: {x.shape[1] / SR:.2f} s ({c.sound})")
 
 
 if __name__ == "__main__":

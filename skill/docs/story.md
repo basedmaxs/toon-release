@@ -6,7 +6,7 @@ Salin `stories/mulai` (template terkecil yang jalan) menjadi `stories/<nama>`.
 | `words.json` | `[{"w","s","e"}]` dalam detik, dari Whisper. Jangan dikarang. |
 | `project.json` | `{"fps": 60, "frames": durasi suara x 60, "title": "..."}` |
 | `story.js` | dunia, kamera, akting, grafis |
-| `cues.json` | `[{"t", "sfx", "level"}]`; daftar nama: `python3 audio/sfx.py --list` |
+| `cues.json` | `[{"t", "sfx", "level"}]`; bunyi dari earshot; nama pendek: `python3 audio/sfx.py --list`, cari lainnya: `earshot sounds --search "..."` |
 | `score.json` | bagian musik `{"t0","t1","mood","name"}`; daftar suasana: `python3 audio/music.py --moods` |
 
 ## story.js

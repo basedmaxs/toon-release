@@ -1,3 +1,7 @@
+# v0.7 (2026-12-30)
+- Sound effects now come from earshot (Leonxlnx/earshot v1.0.0, MIT, pinned): short names in audio/sfxnames.py or any of its ids. setup.sh installs it; story_sfx.py is gone (sfxlib.py stays for the music heartbeat).
+- Cues remapped to fitting sounds: grinder, spray, drill, hammer, meow, bark, roar, splash, engine.
+
 # v0.6.1 (2026-12-29)
 - Phrase beats also pan sideways and keep sliding; slower 0.42 s travel. The measured v0.6 render barely panned more than v0.5.
 - `userData.keep`: main objects stay whole in wide shots. motioncheck's speed estimate now matches how camstats measures.

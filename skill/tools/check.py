@@ -35,11 +35,10 @@ if os.path.exists("audio/cues.json"):
     cues = load("audio/cues.json") or []
     sys.path.insert(0, "audio")
     try:
-        import sfxlib
-        try: import story_sfx  # noqa: F401
-        except Exception: pass
+        import sfxnames, earshot  # noqa: F401
         for c in cues:
-            if c.get("sfx") not in sfxlib.REG: bad.append(f"cue at {c.get('t')} s: unknown sound {c.get('sfx')!r}")
+            try: sfxnames.resolve(c.get("sfx", ""))
+            except KeyError: bad.append(f"cue at {c.get('t')} s: unknown sound {c.get('sfx')!r}")
     except ImportError as e: print("note: sound names not checked (", e, ")")
     for c in cues:
         if dur and not 0 <= c.get("t", -1) <= dur: bad.append(f"cue outside the video: {c}")

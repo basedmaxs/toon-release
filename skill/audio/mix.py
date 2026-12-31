@@ -281,7 +281,7 @@ def write_cues(C, b, st_, rows, eb, v_ref, G):
     w = L.append
     w("# Soundtrack cue sheet")
     w("")
-    w("Music and SFX: synthesized from code (`music.py` + `instruments.py` + `voices.py`, `sfx.py` + `sfxlib.py` + `story_sfx.py`). No recordings, no samples: nothing to attribute, free for commercial use.")
+    w("Music and SFX: synthesized from code (`music.py` + `instruments.py` + `voices.py`, `sfx.py` with earshot sounds). No recordings, no samples: nothing to attribute, free for commercial use.")
     w("Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch).")
     w("")
     w("## Files")
